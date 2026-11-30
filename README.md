@@ -1,55 +1,80 @@
 # ocpp16j
 
-OCPP-J 1.6 RPC framework for Go — parse, validate, and marshal Call,
-CallResult, and CallError messages per the OCPP-J specification.
-
+[![CI](https://github.com/aasanchez/ocpp16j/actions/workflows/ci.yml/badge.svg)](https://github.com/aasanchez/ocpp16j/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/aasanchez/ocpp16j.svg)](https://pkg.go.dev/github.com/aasanchez/ocpp16j)
 [![Go Report Card](https://goreportcard.com/badge/github.com/aasanchez/ocpp16j)](https://goreportcard.com/report/github.com/aasanchez/ocpp16j)
-[![codecov](https://codecov.io/gh/aasanchez/ocpp16j/graph/badge.svg?token=fB7USk3jRp)](https://codecov.io/gh/aasanchez/ocpp16j)
+[![codecov](https://codecov.io/gh/aasanchez/ocpp16j/branch/main/graph/badge.svg)](https://codecov.io/gh/aasanchez/ocpp16j)
+[![Go version](https://img.shields.io/github/go-mod/go-version/aasanchez/ocpp16j?logo=go)](#requirements)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## What is this?
+A Go implementation of OCPP-J 1.6, the JSON encoding of the Open Charge Point
+Protocol 1.6: it parses, builds and validates the `Call`, `CallResult` and
+`CallError` messages that a Charge Point and a Central System exchange.
 
-This package implements the **message wrapper layer** defined in
-[section 4 of the OCPP-J 1.6 specification](https://www.openchargealliance.org/).
-It sits between raw JSON bytes and typed OCPP payloads:
+## Overview
 
-```text
-JSON bytes  -->  ocpp16j (this package)  -->  ocpp16messages
-                 Parse / Marshal / Validate    Payload types
-```
+`ocpp16j` holds the RPC framework of OCPP-J 1.6 (section 4 of the OCPP-J
+specification): the three message structures, the message type numbers, the
+unique message ID and the error codes of a `CallError`. It is transport
+agnostic: the JSON can come from a WebSocket, a message broker or a file.
 
-The JSON can come from any source — a WebSocket connection, a message
-broker, another package, or a file. This library is transport-agnostic;
-it only cares about the JSON content.
+The OCPP 1.6 libraries split the spec by part. A rule belongs only to the
+library of the part that states it:
 
-It owns the JSON array envelope — **not** the Payload contents. Payload
-validation is delegated to
-[ocpp16messages](https://github.com/aasanchez/ocpp16messages).
+| Library | Part of OCPP 1.6 |
+|---|---|
+| [`ocpp16types`](https://github.com/aasanchez/ocpp16types) | Edition 2, chapter 7, Types, and their rules |
+| [`ocpp16messages`](https://github.com/aasanchez/ocpp16messages) | Edition 2, chapter 6, Messages, and the rules of their fields |
+| [`ocpp16j`](https://github.com/aasanchez/ocpp16j) | OCPP-J 1.6: JSON encoding, message structures, schemas and `CallError` |
 
-### What it does
+Every library follows its spec with the published errata. Where the
+libraries and the spec disagree, the spec wins: open an issue.
 
-- Parse raw bytes into typed `Call`, `CallResult`, or `CallError`
-- Marshal messages back to canonical OCPP-J arrays
-- Validate the envelope: MessageTypeId, UniqueId, Action, ErrorCode
-- Decode Payloads through a thread-safe `Registry` + `JSONDecoder`
-- Provide first-class Go types for every spec concept
+### Key Features
 
-### What it does not do
+- **Spec terms** - `Call`, `CallResult`, `CallError`, `UniqueId`, `Action`,
+  `Payload` and `ErrorCode` use the names of OCPP-J 1.6, section 4
+- **First-class types** - `MessageType`, `UniqueId` and `ErrorCode` are Go
+  types with validating constructors
+- **Spec spelling** - the ten error codes of Table 7 keep the wire spelling,
+  including `OccurenceConstraintViolation` (errata 5.1)
+- **Zero Panics** - All errors returned, never panicked
+- **Transport agnostic** - no WebSocket, no connection state, no workflow
 
-- Charge Point or Central System behavior
-- WebSocket session management
-- Action routing or protocol state machines
-- Payload schema validation (that's `ocpp16messages`)
+The library is being aligned with ocpp16messages v1.1.0 and the full OCPP-J
+spec; [CHANGELOG.md](CHANGELOG.md) lists each step under Unreleased.
+
+## Requirements
+
+- Go **1.26** or later (the minimum in `go.mod`; CI also tests the latest
+  Go release).
 
 ## Installation
 
-```sh
+```bash
 go get github.com/aasanchez/ocpp16j
 ```
 
-Requires Go 1.26 or later.
+## Versioning
 
-## Quick Start
+The exported API follows [Semantic Versioning](https://semver.org/). The
+module is below v1, so a minor release can break the API;
+[CHANGELOG.md](CHANGELOG.md) says how to upgrade. The module path has no
+major-version suffix.
+
+## Usage
+
+The OCPP-J message structures (section 4.2):
+
+```text
+Call:       [<MessageTypeId>, "<UniqueId>", "<Action>", {<Payload>}]
+CallResult: [<MessageTypeId>, "<UniqueId>", {<Payload>}]
+CallError:  [<MessageTypeId>, "<UniqueId>", "<errorCode>",
+             "<errorDescription>", {<errorDetails>}]
+```
+
+A `CallResult` does not carry the Action: the receiver knows it from the
+`Call` with the same UniqueId.
 
 ### Parse an incoming message
 
@@ -61,123 +86,154 @@ if err != nil {
 
 if ocpp16json.IsCall(message) {
     call, _ := ocpp16json.AsCall(message)
-    fmt.Println(call.Action)  // "BootNotification"
+    fmt.Println(call.Action) // "BootNotification"
 }
 ```
 
-### Build and send a Call
+### Build a CallError
 
 ```go
-uniqueId, _ := ocpp16json.NewUniqueId("19223201")
-
-call, _ := ocpp16json.NewCall(
-    uniqueId, "Authorize",
-    map[string]string{"idTag": "RFID-001"},
-)
-
-wireBytes, _ := json.Marshal(call)
-// wireBytes: [2,"19223201","Authorize",{"idTag":"RFID-001"}]
-```
-
-### Decode Payloads with the Registry
-
-```go
-registry := ocpp16json.NewRegistry()
-
-// Register a decoder using an ocpp16messages constructor.
-decoder := ocpp16json.JSONDecoder(bootnotification.Req)
-registry.Register("BootNotification", decoder)
-
-// Parse and decode in two steps.
-message, _ := ocpp16json.Parse(rawBytes)
-call, _ := ocpp16json.AsCall(message)
-
-result, err := registry.Decode(call.Action, call.Payload)
-// result is a bootnotification.ReqMessage with validated fields
-```
-
-### Build a CallError response
-
-```go
-uniqueId, _ := ocpp16json.NewUniqueId("req-99")
+uniqueId, _ := ocpp16json.NewUniqueId("162376037")
 
 callError, _ := ocpp16json.NewCallError(
     uniqueId,
-    ocpp16json.NotImplemented,
-    "Requested Action is not known by receiver",
+    ocpp16json.NotSupported,
+    "SendLocalList.req not implemented",
     map[string]any{},
 )
 
 wireBytes, _ := json.Marshal(callError)
-// wireBytes: [4,"req-99","NotImplemented","Requested Action...",{}]
+// [4,"162376037","NotSupported","SendLocalList.req not implemented",{}]
 ```
 
-## OCPP-J Message Structures
+### Error handling
 
-From section 4.2 of the specification:
-
-```text
-Call:       [<MessageTypeId>, "<UniqueId>", "<Action>", {<Payload>}]
-CallResult: [<MessageTypeId>, "<UniqueId>", {<Payload>}]
-CallError:  [<MessageTypeId>, "<UniqueId>", "<ErrorCode>",
-             "<ErrorDescription>", {<ErrorDetails>}]
-```
-
-## Domain Types
-
-Every spec concept with constraints is a first-class Go type:
-
-| Type          | Underlying | Constraint        | Spec Reference |
-|---------------|------------|-------------------|----------------|
-| `MessageType` | `uint8`    | Values 2, 3, 4    | Table 2        |
-| `UniqueId`    | `string`   | Max 36 characters | Table 3        |
-| `ErrorCode`   | `string`   | 10 valid values   | Table 7        |
-
-### ErrorCode Constants (Table 7)
-
-```go
-ocpp16json.NotImplemented
-ocpp16json.NotSupported
-ocpp16json.InternalError
-ocpp16json.ProtocolError
-ocpp16json.SecurityError
-ocpp16json.FormationViolation
-ocpp16json.PropertyConstraintViolation
-ocpp16json.OccurenceConstraintViolation  // spec spelling
-ocpp16json.TypeConstraintViolation
-ocpp16json.GenericError
-```
-
-## Error Handling
-
-All errors are sentinel values checked with `errors.Is()`:
+Errors are sentinel values; check them with `errors.Is`:
 
 ```go
 _, err := ocpp16json.Parse(badBytes)
-if errors.Is(err, ocpp16json.ErrInvalidMessage) {
-    // not valid JSON or wrong structure
-}
 if errors.Is(err, ocpp16json.ErrUnsupportedMessageType) {
-    // MessageTypeId is not 2, 3, or 4
+    // MessageTypeNumber is not 2, 3 or 4: section 4.1.3 says to ignore it
 }
 ```
 
-Available sentinels: `ErrInvalidMessage`, `ErrUnsupportedMessageType`,
-`ErrInvalidMessageID`, `ErrInvalidAction`, `ErrPayloadRequired`,
-`ErrPayloadDecode`, `ErrErrorCodeRequired`, `ErrErrorDescriptionAbsent`,
-`ErrErrorDetailsInvalid`, `ErrActionAlreadyRegistered`, `ErrUnknownAction`.
+The godoc on [pkg.go.dev](https://pkg.go.dev/github.com/aasanchez/ocpp16j)
+lists every function, type and error, with runnable examples.
 
-## Terminology
+## Design Principles
 
-This package follows the OCPP-J 1.6 specification terminology strictly.
-Reading the code should feel like reading the spec itself. See the
-[spec terminology mapping](CLAUDE.md#terminology) for the full glossary.
+1. **Spec first** - Every rule cites its OCPP-J section, table or errata item
+2. **Spec terms** - Go names follow the words of OCPP-J 1.6, section 4
+3. **First-class types** - A spec concept with a rule is its own type
+4. **Minimal API** - Only what the spec needs is exported
+5. **No Panics** - Library never panics, logs or exits; all errors returned
+6. **No workflow** - Connections, timeouts and request matching belong to the
+   application
 
-## Related Packages
+## Spec Coverage
 
-- [ocpp16messages](https://github.com/aasanchez/ocpp16messages) —
-  OCPP 1.6 message types with `Req()`/`Conf()` constructors and validation
+| OCPP-J 1.6 | Status |
+|---|---|
+| 4.1.3 Message type numbers 2, 3 and 4 (Table 2) | Checked by `Parse` |
+| 4.1.4 Message ID, at most 36 characters (Table 3) | Checked by `NewUniqueId` |
+| 4.2.1 to 4.2.3 Message structures and element counts | Checked by `Parse` |
+| Table 7 Error codes | Checked by `NewErrorCode` |
+| 4.1.2 UTF-8, payload JSON objects, schemas (4.2.4) | Planned |
+
+## Development
+
+### Commands
+
+The `Makefile` is the same in `ocpp16types`, `ocpp16messages` and `ocpp16j`.
+[AGENTS.md](AGENTS.md) lists the tools that each target needs.
+
+```bash
+make test           # Unit tests with coverage, in reports/coverage.out
+make test-coverage  # HTML coverage report, in reports/coverage.html
+make test-example   # Example tests (the godoc examples)
+make test-race      # All tests with the race detector
+make test-fuzz      # Each fuzzer in ./tests_fuzz for FUZZTIME (default 5s)
+make test-bench     # Benchmarks in ./tests_benchmark, in reports/bench.txt
+make test-all       # lint, test, test-example, test-fuzz, test-bench, test-race
+make lint           # golangci-lint and go vet, also with GOARCH=386
+make lint-md        # markdownlint on every Markdown file
+make format         # gci, gofumpt, golines and gofmt
+make api-diff       # Exported API changes compared with origin/main
+make release-check  # Exported API changes since the latest release
+make pkgsite        # Local documentation server on port 8080
+```
+
+### Test suites
+
+`go test ./...` runs the unit tests and the example tests. The opt-in
+suites need a build tag, so a plain `go test ./...` leaves them out:
+
+- Fuzz tests: `./tests_fuzz`, build tag `fuzz` (`make test-fuzz`).
+- Benchmarks: `./tests_benchmark`, build tag `bench` (`make test-bench`).
+- Race tests: `./tests_race`, build tag `race`. `make test-race` runs them
+  and every other test with the race detector.
+
+CI runs the race detector on every pull request and compiles the fuzz and
+benchmark suites. The Weekly workflow runs all of them.
+
+### CI
+
+GitHub Actions runs the same workflows as in `ocpp16types` and
+`ocpp16messages`: CI (module hygiene, tests with coverage, race, golangci-lint
+v2.15.0, go vet also with `GOARCH=386`, docs smoke with markdownlint, API
+diff, required checks), Dependency Review, Weekly Security, Weekly, Go Report
+Card and Release.
+
+### Project Structure
+
+```text
+.
+├── *.go               # The package: Parse, Call, CallResult, CallError,
+│                      # UniqueId, ErrorCode, errors
+├── example_*_test.go  # Runnable examples shown on pkg.go.dev
+├── tests/             # Public API tests (black-box)
+├── tests_fuzz/        # Fuzzers (build tag fuzz)
+├── tests_race/        # Race tests (build tag race)
+├── tests_benchmark/   # Benchmarks (build tag bench)
+└── scripts/           # Release and CI helper scripts
+```
+
+## Documentation
+
+The godoc is the main documentation. Read it on
+[pkg.go.dev](https://pkg.go.dev/github.com/aasanchez/ocpp16j), or run a local
+pkgsite server with `make pkgsite` and open
+`http://localhost:8080/github.com/aasanchez/ocpp16j`.
+
+Other sources:
+
+- [OCPP 1.6 and OCPP-J 1.6
+  specifications](https://www.openchargealliance.org/protocols/ocpp-16/)
+- [`ocpp16messages`
+  documentation](https://pkg.go.dev/github.com/aasanchez/ocpp16messages)
+- [`ocpp16types`
+  documentation](https://pkg.go.dev/github.com/aasanchez/ocpp16types)
+
+## Security
+
+Report a vulnerability in private, with [GitHub private vulnerability
+reporting](https://github.com/aasanchez/ocpp16j/security). Do not open a
+public issue for it.
+
+The package never panics, logs or exits: a function reports each rule that
+the input breaks as an error, and your application decides what to do.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
+[AGENTS.md](AGENTS.md) lists the tools, the commands and the rules of the
+project, for people and coding agents.
+
+## Changelog
+
+[CHANGELOG.md](CHANGELOG.md) lists the changes in each release, with the
+breaking changes and how to upgrade.
 
 ## License
 
-[MIT](LICENSE) - Copyright (c) 2026 Alexis Sanchez
+[MIT](LICENSE). Copyright (c) 2026 Alexis Sanchez.
