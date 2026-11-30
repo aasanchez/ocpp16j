@@ -109,6 +109,15 @@ with the section names of Conventional Changelog. The project follows
   `CLA.md`, `CODE_OF_CONDUCT.md` and `CODEOWNERS` are added; `plan.md` is
   removed. ([#25])
 
+### Tests
+
+- The schema conformance tests check `DecodePayload` and `EncodePayload`
+  of all 28 Actions against the 56 official OCPP-J 1.6 JSON schemas
+  (section 4.2.4, errata v1.0 item 3.6), copied to `tests/testdata/schemas`
+  from `aasanchez/ocpp.md`. For each field they check the required fields,
+  the JSON types, the integers, maxLength, the enums, the date-time format
+  and that no extra field is accepted. No difference was found. ([#34])
+
 ### Build System
 
 - Go 1.26 is the minimum, as in the sibling libraries. `golangci.yml` and
@@ -155,3 +164,4 @@ with the section names of Conventional Changelog. The project follows
 [#30]: https://github.com/aasanchez/ocpp16j/pull/30
 [#31]: https://github.com/aasanchez/ocpp16j/pull/31
 [#32]: https://github.com/aasanchez/ocpp16j/pull/32
+[#34]: https://github.com/aasanchez/ocpp16j/pull/34
