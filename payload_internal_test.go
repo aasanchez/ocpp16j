@@ -90,3 +90,23 @@ func TestIntegerRule(t *testing.T) {
 		t.Fatalf("integerRule differs from ocpp16types: %v", err)
 	}
 }
+
+func TestDecimalNotation(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct{ number, want string }{
+		{"16.5", "16.5"},
+		{"1.5e1", "15"},
+		{"1.25E1", "12.5"},
+		{"5e-3", "0.005"},
+		{"-2.5e-1", "-0.25"},
+		{"3e+2", "300"},
+		{"1e101", "1e101"},
+		{"1e-101", "1e-101"},
+		{"1ex", "1ex"},
+	} {
+		if got := decimalNotation(test.number); got != test.want {
+			t.Fatalf("%s: got %q, want %q", test.number, got, test.want)
+		}
+	}
+}

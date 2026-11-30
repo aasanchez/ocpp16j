@@ -5,12 +5,20 @@ import (
 
 	"github.com/aasanchez/ocpp16messages/authorize"
 	"github.com/aasanchez/ocpp16messages/bootnotification"
+	"github.com/aasanchez/ocpp16messages/changeavailability"
+	"github.com/aasanchez/ocpp16messages/changeconfiguration"
+	"github.com/aasanchez/ocpp16messages/clearcache"
 	"github.com/aasanchez/ocpp16messages/datatransfer"
+	"github.com/aasanchez/ocpp16messages/getconfiguration"
 	"github.com/aasanchez/ocpp16messages/heartbeat"
 	"github.com/aasanchez/ocpp16messages/metervalues"
+	"github.com/aasanchez/ocpp16messages/remotestarttransaction"
+	"github.com/aasanchez/ocpp16messages/remotestoptransaction"
+	"github.com/aasanchez/ocpp16messages/reset"
 	"github.com/aasanchez/ocpp16messages/starttransaction"
 	"github.com/aasanchez/ocpp16messages/statusnotification"
 	"github.com/aasanchez/ocpp16messages/stoptransaction"
+	"github.com/aasanchez/ocpp16messages/unlockconnector"
 )
 
 // Payload is the set of OCPP 1.6 messages that [DecodePayload] and
@@ -25,18 +33,34 @@ type Payload interface {
 		authorize.Conf |
 		bootnotification.Req |
 		bootnotification.Conf |
+		changeavailability.Req |
+		changeavailability.Conf |
+		changeconfiguration.Req |
+		changeconfiguration.Conf |
+		clearcache.Req |
+		clearcache.Conf |
 		datatransfer.Req |
 		datatransfer.Conf |
+		getconfiguration.Req |
+		getconfiguration.Conf |
 		heartbeat.Req |
 		heartbeat.Conf |
 		metervalues.Req |
 		metervalues.Conf |
+		remotestarttransaction.Req |
+		remotestarttransaction.Conf |
+		remotestoptransaction.Req |
+		remotestoptransaction.Conf |
+		reset.Req |
+		reset.Conf |
 		starttransaction.Req |
 		starttransaction.Conf |
 		statusnotification.Req |
 		statusnotification.Conf |
 		stoptransaction.Req |
-		stoptransaction.Conf
+		stoptransaction.Conf |
+		unlockconnector.Req |
+		unlockconnector.Conf
 }
 
 // DecodePayload returns the OCPP 1.6 message P in payload, the JSON text of
@@ -60,8 +84,12 @@ type Payload interface {
 //     define (errata v1.0, item 3.1), also in nested objects.
 //   - Each field has the JSON type of its field type: a string for a
 //     CiString, dateTime, enumeration, String or Text; a number with no
-//     fraction and no exponent for an integer; an object for a class; an
-//     array for a list.
+//     fraction and no exponent for an integer; a number for a decimal; true
+//     or false for a boolean; an object for a class; an array for a list.
+//     null is not a value of any field type.
+//   - A decimal with an exponent, such as 1.5e1, is read in decimal
+//     notation, 15, because JSON allows an exponent and decimal notation
+//     does not.
 //   - Each value meets the rules of ocpp16types and ocpp16messages.
 //   - The unit "Celcius" of a SampledValue is read as Celsius (errata
 //     v1.0, item 2.1).
@@ -107,12 +135,20 @@ func decodeTarget(target any, payload json.RawMessage) error {
 	for _, decode := range []decoderFunc{
 		decodeAuthorize,
 		decodeBootNotification,
+		decodeChangeAvailability,
+		decodeChangeConfiguration,
+		decodeClearCache,
 		decodeDataTransfer,
+		decodeGetConfiguration,
 		decodeHeartbeat,
 		decodeMeterValues,
+		decodeRemoteStartTransaction,
+		decodeRemoteStopTransaction,
+		decodeReset,
 		decodeStartTransaction,
 		decodeStatusNotification,
 		decodeStopTransaction,
+		decodeUnlockConnector,
 	} {
 		if handled, err := decode(target, payload); handled {
 			return err
@@ -127,12 +163,20 @@ func encodeValue(value any) (json.RawMessage, error) {
 	for _, encode := range []encoderFunc{
 		encodeAuthorize,
 		encodeBootNotification,
+		encodeChangeAvailability,
+		encodeChangeConfiguration,
+		encodeClearCache,
 		encodeDataTransfer,
+		encodeGetConfiguration,
 		encodeHeartbeat,
 		encodeMeterValues,
+		encodeRemoteStartTransaction,
+		encodeRemoteStopTransaction,
+		encodeReset,
 		encodeStartTransaction,
 		encodeStatusNotification,
 		encodeStopTransaction,
+		encodeUnlockConnector,
 	} {
 		if data, handled, err := encode(value); handled {
 			return data, err
@@ -222,4 +266,25 @@ func marshalPayload(value any) (json.RawMessage, error) {
 // 5).
 func emptyPayload() json.RawMessage {
 	return json.RawMessage(`{}`)
+}
+
+// statusJSON is the JSON form of a confirmation whose only field is a
+// required status, such as Reset.conf.
+type statusJSON struct {
+	Status string `json:"status"`
+}
+
+// encodeStatus returns the JSON form of a confirmation whose only field is
+// status, or the faults in buildErr, the error of its constructor.
+func encodeStatus[E ~string](
+	section string,
+	buildErr error,
+	status E,
+) (json.RawMessage, error) {
+	checkErr := checkBuild(section, buildErr)
+	if checkErr != nil {
+		return nil, checkErr
+	}
+
+	return marshalPayload(statusJSON{Status: string(status)})
 }

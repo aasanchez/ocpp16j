@@ -138,7 +138,7 @@ func TestDecodePayload_integerTypes(t *testing.T) {
 	t.Parallel()
 
 	for _, interval := range []string{
-		`"300"`, `300.0`, `3e2`, `true`, jsonNull,
+		`"300"`, `300.0`, `3e2`, jsonTrue, jsonNull,
 	} {
 		fault := payloadFault(
 			t, decodeErr[bootnotification.Conf](t, bootConfWith(interval)),
