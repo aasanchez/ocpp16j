@@ -34,8 +34,9 @@ libraries and the spec disagree, the spec wins: open an issue.
 
 - **Spec terms** - `Call`, `CallResult`, `CallError`, `UniqueId`, `Action`,
   `Payload` and `ErrorCode` use the names of OCPP-J 1.6, section 4
-- **First-class types** - `MessageType`, `UniqueId` and `ErrorCode` are Go
-  types with validating constructors
+- **First-class types** - `MessageType`, `UniqueId`, `Action` and
+  `ErrorCode` are Go types; `Call`, `CallResult` and `CallError` are
+  immutable values with accessors
 - **Spec spelling** - the ten error codes of Table 7 keep the wire spelling,
   including `OccurenceConstraintViolation` (errata 5.1)
 - **Zero Panics** - All errors returned, never panicked
@@ -79,43 +80,63 @@ A `CallResult` does not carry the Action: the receiver knows it from the
 ### Parse an incoming message
 
 ```go
-message, err := ocpp16j.Parse(rawBytes)
+message, err := ocpp16j.Parse(data)
 if err != nil {
-    // handle error
+    // Each broken rule is a *ocpp16j.ValidationError with the element,
+    // the spec text of the rule and its section.
+    return err
 }
 
-if ocpp16j.IsCall(message) {
-    call, _ := ocpp16j.AsCall(message)
-    fmt.Println(call.Action) // "BootNotification"
+switch message := message.(type) {
+case ocpp16j.Call:
+    fmt.Println(message.UniqueId(), message.Action()) // 19223201 BootNotification
+case ocpp16j.CallResult:
+    // the response to the Call with the same UniqueId
+case ocpp16j.CallError:
+    fmt.Println(message.ErrorCode(), message.ErrorDescription())
 }
 ```
 
 ### Build a CallError
 
 ```go
-uniqueId, _ := ocpp16j.NewUniqueId("162376037")
+uniqueId, err := ocpp16j.NewUniqueId("162376037")
+if err != nil {
+    return err
+}
 
-callError, _ := ocpp16j.NewCallError(
+callError, err := ocpp16j.NewCallError(
     uniqueId,
-    ocpp16j.NotSupported,
+    ocpp16j.ErrorCodeNotSupported,
     "SendLocalList.req not implemented",
-    map[string]any{},
+    json.RawMessage(`{}`),
 )
+if err != nil {
+    return err
+}
 
-wireBytes, _ := json.Marshal(callError)
+data, err := json.Marshal(callError)
 // [4,"162376037","NotSupported","SendLocalList.req not implemented",{}]
 ```
 
 ### Error handling
 
-Errors are sentinel values; check them with `errors.Is`:
+Every rule that a message breaks is a `*ocpp16j.ValidationError` with the
+element (`Field`), the exact spec text (`Rule`) and the OCPP-J section
+(`Section`). It wraps one of two sentinel errors:
 
 ```go
-_, err := ocpp16j.Parse(badBytes)
-if errors.Is(err, ocpp16j.ErrUnsupportedMessageType) {
+_, err := ocpp16j.Parse(data)
+switch {
+case errors.Is(err, ocpp16j.ErrUnsupportedMessageType):
     // MessageTypeNumber is not 2, 3 or 4: section 4.1.3 says to ignore it
+case errors.Is(err, ocpp16j.ErrInvalidMessage):
+    // the message breaks another rule of section 4
 }
 ```
+
+`Error()` never prints the rejected value, only its length; read the `Value`
+field where your application decides it is safe.
 
 The godoc on [pkg.go.dev](https://pkg.go.dev/github.com/aasanchez/ocpp16j)
 lists every function, type and error, with runnable examples.
@@ -134,11 +155,15 @@ lists every function, type and error, with runnable examples.
 
 | OCPP-J 1.6 | Status |
 |---|---|
-| 4.1.3 Message type numbers 2, 3 and 4 (Table 2) | Checked by `Parse` |
-| 4.1.4 Message ID, at most 36 characters (Table 3) | Checked by `NewUniqueId` |
-| 4.2.1 to 4.2.3 Message structures and element counts | Checked by `Parse` |
-| Table 7 Error codes | Checked by `NewErrorCode` |
-| 4.1.2 UTF-8, payload JSON objects, schemas (4.2.4) | Planned |
+| 4.1 A message is a JSON array (the wrapper) | Checked by `Parse` |
+| 4.1.2 Valid JSON | Checked by `Parse` and the constructors |
+| 4.1.3 Message Type Numbers 2, 3 and 4 (Table 2) | Checked by `Parse` (`ErrUnsupportedMessageType`) |
+| 4.1.4 Message ID: a string of at most 36 characters (Table 3) | Checked by `Parse` and `NewUniqueId` |
+| 4.1.4 Message ID unique per connection, equal in the response | Not checked: needs the connection state |
+| 4.2.1 Call: 4 elements, Action a string (Table 4) | Checked by `Parse`; `Action.IsValid` for the 28 Actions |
+| 4.2.2 CallResult: 3 elements (Table 5) | Checked by `Parse` |
+| 4.2.3 CallError: 5 elements, ErrorCode of Table 7, errorDescription a string | Checked by `Parse` and `NewCallError` |
+| 4.1.2 UTF-8, Payload and ErrorDetails JSON objects, schemas (4.2.4) | Planned |
 
 ## Development
 
@@ -189,7 +214,7 @@ Card and Release.
 ```text
 .
 ├── *.go               # The package: Parse, Call, CallResult, CallError,
-│                      # UniqueId, ErrorCode, errors
+│                      # MessageType, UniqueId, Action, ErrorCode, errors
 ├── example_*_test.go  # Runnable examples shown on pkg.go.dev
 ├── tests/             # Public API tests (black-box)
 ├── tests_fuzz/        # Fuzzers (build tag fuzz)

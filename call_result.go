@@ -1,56 +1,80 @@
 package ocpp16j
 
-import "encoding/json"
+import (
+	"bytes"
+	"encoding/json"
+)
 
-// CallResult represents a CALLRESULT message
-// (MessageTypeId 3) as defined in OCPP-J 1.6
-// specification section 4.2.2. A CallResult consists of
-// 3 elements: MessageTypeId, UniqueId, and Payload.
-// Note that the Action is not present on the wire — the
-// caller must track which Action the UniqueId corresponds
-// to in order to decode the Payload.
+// CallResult is a CALLRESULT message (MessageTypeId 3): the response to a
+// [Call] that "can be handled correctly". Section 4.2.2: "A CallResult always
+// consists of 3 elements: The standard elements MessageTypeId and UniqueId
+// and a payload, containing the response to the Action in the original
+// Call."
+//
+//	[<MessageTypeId>, "<UniqueId>", {<Payload>}]
+//
+// A CallResult does not carry the Action. The receiver knows it from the Call
+// with the same UniqueId; matching the two is the work of the application.
+//
+// "Error situations that are covered by the definition of the OCPP response
+// definition are not considered errors in this context. They are regular
+// results and as such will be treated as a normal CallResult, even if the
+// result is undesirable for the recipient." For example, an Authorize.conf
+// with the status Invalid is a CallResult, not a [CallError].
+//
+// A CallResult is immutable: build it with [NewCallResult] or [Parse], and
+// read it with its methods. The zero value is not a valid CallResult.
+//
+// Spec: OCPP-J 1.6, section 4.2.2, Table 5.
 type CallResult struct {
-	UniqueId UniqueId
-	Payload  json.RawMessage
+	uniqueId UniqueId
+	payload  json.RawMessage
 }
 
-// NewCallResult creates a CALLRESULT message
-// (MessageTypeId 3). It marshals the payload to
-// [json.RawMessage]. The UniqueId MUST match the
-// UniqueId of the original [Call] being responded to.
+// NewCallResult returns the [CallResult] with the given UniqueId and
+// Payload. The UniqueId must be the one of the Call it answers: "This must
+// be the exact same ID that is in the call request so that the recipient can
+// match request and result." NewCallResult keeps a copy of payload.
+//
+// It returns a [*ValidationError] with Field "Payload" that wraps
+// [ErrInvalidMessage] if payload is not valid JSON (section 4.1.2).
 func NewCallResult(
 	uniqueId UniqueId,
-	payload any,
+	payload json.RawMessage,
 ) (CallResult, error) {
-	rawPayload, marshalErr := marshalPayload(payload)
-	if marshalErr != nil {
-		return CallResult{}, marshalErr
+	payloadErr := checkJSON(fieldPayload, payload)
+	if payloadErr != nil {
+		return CallResult{}, payloadErr
 	}
 
 	return CallResult{
-		UniqueId: uniqueId,
-		Payload:  rawPayload,
+		uniqueId: uniqueId,
+		payload:  bytes.Clone(payload),
 	}, nil
 }
 
-// MessageType returns the CallResult MessageTypeId (3).
+// MessageType returns [MessageTypeCallResult].
 func (CallResult) MessageType() MessageType {
 	return MessageTypeCallResult
 }
 
-// MessageId returns the UniqueId correlation identifier.
-func (rawCallResult CallResult) MessageId() string {
-	return rawCallResult.UniqueId.String()
+// UniqueId returns the message ID of the CallResult, the one of the Call it
+// answers (section 4.1.4).
+func (c CallResult) UniqueId() UniqueId {
+	return c.uniqueId
 }
 
-// MarshalJSON serializes a CALLRESULT to its canonical
-// OCPP-J array: [3, "<UniqueId>", {<Payload>}]
-func (rawCallResult CallResult) MarshalJSON() (
-	[]byte, error,
-) {
-	return marshalJSONArray(
-		MessageTypeCallResult,
-		rawCallResult.UniqueId.String(),
-		rawCallResult.Payload,
-	)
+// Payload returns a copy of the Payload of the CallResult: "Payload is a
+// JSON object containing the results of the executed Action" (Table 5).
+func (c CallResult) Payload() json.RawMessage {
+	return bytes.Clone(c.payload)
 }
+
+// MarshalJSON returns the CallResult as a JSON array:
+//
+//	[3, "<UniqueId>", {<Payload>}]
+func (c CallResult) MarshalJSON() ([]byte, error) {
+	return marshalArray(MessageTypeCallResult, c.uniqueId.value, c.payload)
+}
+
+func (CallResult) message() {}

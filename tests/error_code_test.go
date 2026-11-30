@@ -1,108 +1,123 @@
 package ocpp16j_test
 
 import (
-	"errors"
 	"testing"
 
 	"github.com/aasanchez/ocpp16j"
 )
 
-const (
-	errFmtExpCodeReq = "expected ErrErrorCodeRequired, got %v"
-	errFmtExpNilCode = "expected nil error, got %v"
-	errFmtCodeExpGot = "expected %q, got %q"
-	totalErrorCodes  = 10
-)
-
+// allErrorCodes returns the ErrorCodes of Table 7, in the order of the
+// table.
 func allErrorCodes() []ocpp16j.ErrorCode {
 	return []ocpp16j.ErrorCode{
-		ocpp16j.NotImplemented,
-		ocpp16j.NotSupported,
-		ocpp16j.InternalError,
-		ocpp16j.ProtocolError,
-		ocpp16j.SecurityError,
-		ocpp16j.FormationViolation,
-		ocpp16j.PropertyConstraintViolation,
-		ocpp16j.OccurenceConstraintViolation,
-		ocpp16j.TypeConstraintViolation,
-		ocpp16j.GenericError,
+		ocpp16j.ErrorCodeNotImplemented,
+		ocpp16j.ErrorCodeNotSupported,
+		ocpp16j.ErrorCodeInternalError,
+		ocpp16j.ErrorCodeProtocolError,
+		ocpp16j.ErrorCodeSecurityError,
+		ocpp16j.ErrorCodeFormationViolation,
+		ocpp16j.ErrorCodePropertyConstraintViolation,
+		ocpp16j.ErrorCodeOccurenceConstraintViolation,
+		ocpp16j.ErrorCodeTypeConstraintViolation,
+		ocpp16j.ErrorCodeGenericError,
 	}
 }
 
-func Test_ErrorCode_AllTenConstantsExist(t *testing.T) {
-	t.Parallel()
-
-	codes := allErrorCodes()
-	if len(codes) != totalErrorCodes {
-		t.Fatalf(
-			"expected %d error codes, got %d",
-			totalErrorCodes, len(codes),
-		)
+// tableSeven returns the error codes of Table 7 as printed in the spec, in
+// the order of the table.
+func tableSeven() []string {
+	return []string{
+		"NotImplemented",
+		"NotSupported",
+		"InternalError",
+		"ProtocolError",
+		"SecurityError",
+		"FormationViolation",
+		"PropertyConstraintViolation",
+		"OccurenceConstraintViolation",
+		"TypeConstraintViolation",
+		"GenericError",
 	}
 }
 
-func Test_ErrorCode_AllConstantsAreDistinct(t *testing.T) {
+// errorCodeCount is the number of rows of Table 7.
+const errorCodeCount = 10
+
+func TestErrorCode_count(t *testing.T) {
 	t.Parallel()
 
-	seen := make(map[ocpp16j.ErrorCode]bool)
-
-	for _, code := range allErrorCodes() {
-		if seen[code] {
-			t.Fatalf("duplicate error code: %q", code)
-		}
-
-		seen[code] = true
+	if len(allErrorCodes()) != errorCodeCount {
+		t.Fatalf(errFmtGotWant, len(allErrorCodes()), errorCodeCount)
 	}
 }
 
-func Test_NewErrorCode_AllValidCodesAccepted(t *testing.T) {
+func TestErrorCode_wireValues(t *testing.T) {
 	t.Parallel()
 
-	for _, expected := range allErrorCodes() {
-		code, err := ocpp16j.NewErrorCode(
-			expected.String(),
-		)
-		if err != nil {
-			t.Fatalf(
-				errFmtExpNilCode+" for %q", err, expected,
+	wires := tableSeven()
+
+	for index, code := range allErrorCodes() {
+		wire := wires[index]
+		if code.String() != wire || !code.IsValid() {
+			t.Errorf(
+				"%q: String() = %q, IsValid() = %t",
+				wire,
+				code,
+				code.IsValid(),
 			)
 		}
+	}
+}
 
-		if code != expected {
-			t.Fatalf(
-				errFmtCodeExpGot, expected, code,
-			)
+func TestParseErrorCode_allValues(t *testing.T) {
+	t.Parallel()
+
+	wires := tableSeven()
+
+	for index, code := range allErrorCodes() {
+		wire := wires[index]
+
+		parsed, err := ocpp16j.ParseErrorCode(wire)
+		if err != nil || parsed != code {
+			t.Errorf("%q: got %q, %v", wire, parsed, err)
 		}
 	}
 }
 
-func Test_NewErrorCode_Empty(t *testing.T) {
+func TestParseErrorCode_correctedSpelling(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16j.NewErrorCode("")
-	if !errors.Is(err, ocpp16j.ErrErrorCodeRequired) {
-		t.Fatalf(errFmtExpCodeReq, err)
-	}
+	// Errata v1.0, item 5.1: the typo is not fixed in OCPP 1.6.
+	_, err := ocpp16j.ParseErrorCode("OccurrenceConstraintViolation")
+	checkFieldSection(t, err, fieldErrorCode, section423)
 }
 
-func Test_NewErrorCode_InvalidValue(t *testing.T) {
+func TestParseErrorCode_formatViolation(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16j.NewErrorCode("MadeUpError")
-	if !errors.Is(err, ocpp16j.ErrErrorCodeRequired) {
-		t.Fatalf(errFmtExpCodeReq, err)
-	}
+	// Errata v1.0, item 5.2: the name is not fixed in OCPP 1.6.
+	_, err := ocpp16j.ParseErrorCode("FormatViolation")
+	checkFieldSection(t, err, fieldErrorCode, section423)
 }
 
-func Test_ErrorCode_OccurenceSpelling(t *testing.T) {
+func TestParseErrorCode_caseSensitive(t *testing.T) {
 	t.Parallel()
 
-	code := ocpp16j.OccurenceConstraintViolation
-	expected := "OccurenceConstraintViolation"
+	_, err := ocpp16j.ParseErrorCode("notsupported")
+	checkFieldSection(t, err, fieldErrorCode, section423)
+}
 
-	if code.String() != expected {
-		t.Fatalf(
-			errFmtCodeExpGot, expected, code.String(),
-		)
+func TestParseErrorCode_empty(t *testing.T) {
+	t.Parallel()
+
+	_, err := ocpp16j.ParseErrorCode("")
+	checkFieldSection(t, err, fieldErrorCode, section423)
+}
+
+func TestErrorCode_IsValid_unknown(t *testing.T) {
+	t.Parallel()
+
+	if ocpp16j.ErrorCode("MadeUpError").IsValid() {
+		t.Fatal(`"MadeUpError" must not be valid`)
 	}
 }

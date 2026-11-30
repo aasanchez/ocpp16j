@@ -1,91 +1,112 @@
 package ocpp16j
 
-// ErrorCode represents a valid CALLERROR error code as defined
-// in OCPP-J 1.6 specification section 4.2.3, Table 7. Only the
-// values listed in the specification are valid on the wire.
+import "fmt"
+
+// Compile-time interface verification.
+var _ fmt.Stringer = ErrorCode("")
+
+// errorCodeRule is the rule of Table 6 for the ErrorCode element.
+const errorCodeRule = "This field must contain a string from the ErrorCode " +
+	"table below."
+
+// ErrorCode is the errorCode of a [CallError]: "This field must contain a
+// string from the ErrorCode table below." The table is Table 7, Valid Error
+// Codes.
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP-J 1.6, section 4.2.3, Tables 6 and 7.
 type ErrorCode string
 
-// OCPP-J 1.6 error codes from Table 7. These are the only
-// valid values for the errorCode field in a CALLERROR message.
+// [ErrorCode] values, as defined in OCPP-J 1.6, section 4.2.3, Table 7. The
+// values keep the spelling of the spec, which is the wire format.
 const (
-	// NotImplemented indicates the requested Action is not
-	// known by the receiver.
-	NotImplemented ErrorCode = "NotImplemented"
-	// NotSupported indicates the requested Action is
-	// recognized but not supported by the receiver.
-	NotSupported ErrorCode = "NotSupported"
-	// InternalError indicates an internal error occurred and
-	// the receiver was not able to process the requested
-	// Action successfully.
-	InternalError ErrorCode = "InternalError"
-	// ProtocolError indicates the payload for Action is
-	// incomplete.
-	ProtocolError ErrorCode = "ProtocolError"
-	// SecurityError indicates a security issue occurred
-	// preventing the receiver from completing the Action.
-	SecurityError ErrorCode = "SecurityError"
-	// FormationViolation indicates the payload for Action is
-	// syntactically incorrect or does not conform the PDU
-	// structure for Action.
-	FormationViolation ErrorCode = "FormationViolation"
-	// PropertyConstraintViolation indicates the payload is
-	// syntactically correct but at least one field contains
-	// an invalid value.
-	PropertyConstraintViolation ErrorCode = "PropertyConstraintViolation"
-	// OccurenceConstraintViolation indicates the payload is
-	// syntactically correct but at least one of the fields
-	// violates occurrence constraints.
-	// NOTE: The spec spells this "Occurence" (missing the
-	// second 'r'). We match the spec spelling exactly since
-	// this string appears on the wire.
-	//nolint:misspell // Intentional: matches OCPP-J 1.6 spec.
-	OccurenceConstraintViolation ErrorCode = "OccurenceConstraintViolation"
-	// TypeConstraintViolation indicates the payload is
-	// syntactically correct but at least one of the fields
-	// violates data type constraints (e.g. "somestring": 12).
-	TypeConstraintViolation ErrorCode = "TypeConstraintViolation"
-	// GenericError covers any other error not covered by the
-	// previous error codes.
-	GenericError ErrorCode = "GenericError"
+	// ErrorCodeNotImplemented is "NotImplemented": "Requested Action is not
+	// known by receiver".
+	ErrorCodeNotImplemented ErrorCode = "NotImplemented"
+	// ErrorCodeNotSupported is "NotSupported": "Requested Action is
+	// recognized but not supported by the receiver".
+	ErrorCodeNotSupported ErrorCode = "NotSupported"
+	// ErrorCodeInternalError is "InternalError": "An internal error occurred
+	// and the receiver was not able to process the requested Action
+	// successfully".
+	ErrorCodeInternalError ErrorCode = "InternalError"
+	// ErrorCodeProtocolError is "ProtocolError": "Payload for Action is
+	// incomplete".
+	ErrorCodeProtocolError ErrorCode = "ProtocolError"
+	// ErrorCodeSecurityError is "SecurityError": "During the processing of
+	// Action a security issue occurred preventing receiver from completing
+	// the Action successfully".
+	ErrorCodeSecurityError ErrorCode = "SecurityError"
+	// ErrorCodeFormationViolation is "FormationViolation": "Payload for
+	// Action is syntactically incorrect or not conform the PDU structure for
+	// Action".
+	//
+	// Errata v1.0, item 5.2: the name should have been FormatViolation. "This
+	// is a known issue that will not be fixed", so the wire value stays
+	// "FormationViolation".
+	ErrorCodeFormationViolation ErrorCode = "FormationViolation"
+	// ErrorCodePropertyConstraintViolation is "PropertyConstraintViolation":
+	// "Payload is syntactically correct but at least one field contains an
+	// invalid value".
+	ErrorCodePropertyConstraintViolation ErrorCode = "PropertyConstraintViolation"
+	// ErrorCodeOccurenceConstraintViolation is
+	// "OccurenceConstraintViolation": "Payload for Action is syntactically
+	// correct but at least one of the fields violates occurence constraints".
+	//
+	// Errata v1.0, item 5.1: "Occurence" is a typo for "Occurrence". "This is
+	// a known issue that will not be fixed", so the wire value keeps the
+	// spec spelling.
+	//
+	//nolint:misspell // The wire value of OCPP-J 1.6, Table 7.
+	ErrorCodeOccurenceConstraintViolation ErrorCode = "OccurenceConstraintViolation"
+	// ErrorCodeTypeConstraintViolation is "TypeConstraintViolation": "Payload
+	// for Action is syntactically correct but at least one of the fields
+	// violates data type constraints (e.g. “somestring”: 12)".
+	ErrorCodeTypeConstraintViolation ErrorCode = "TypeConstraintViolation"
+	// ErrorCodeGenericError is "GenericError": "Any other error not covered
+	// by the previous ones".
+	ErrorCodeGenericError ErrorCode = "GenericError"
 )
 
-// isValidErrorCode reports whether the given ErrorCode is one
-// of the 10 valid values from spec Table 7.
-func isValidErrorCode(code ErrorCode) bool {
-	switch code {
-	case NotImplemented,
-		NotSupported,
-		InternalError,
-		ProtocolError,
-		SecurityError,
-		FormationViolation,
-		PropertyConstraintViolation,
-		OccurenceConstraintViolation,
-		TypeConstraintViolation,
-		GenericError:
+// IsValid reports whether the value is one of the [ErrorCode] values in
+// OCPP-J 1.6, Table 7.
+func (e ErrorCode) IsValid() bool {
+	switch e {
+	case ErrorCodeNotImplemented,
+		ErrorCodeNotSupported,
+		ErrorCodeInternalError,
+		ErrorCodeProtocolError,
+		ErrorCodeSecurityError,
+		ErrorCodeFormationViolation,
+		ErrorCodePropertyConstraintViolation,
+		ErrorCodeOccurenceConstraintViolation,
+		ErrorCodeTypeConstraintViolation,
+		ErrorCodeGenericError:
 		return true
 	default:
 		return false
 	}
 }
 
-// NewErrorCode creates a validated ErrorCode. It returns
-// ErrErrorCodeRequired if the value is empty or not one of
-// the 10 valid codes defined in spec Table 7.
-func NewErrorCode(value string) (ErrorCode, error) {
-	if value == emptyString {
-		return "", ErrErrorCodeRequired
-	}
+// String returns the value as written in the spec.
+func (e ErrorCode) String() string {
+	return string(e)
+}
 
-	code := ErrorCode(value)
-	if !isValidErrorCode(code) {
-		return "", ErrErrorCodeRequired
+// ParseErrorCode returns the [ErrorCode] whose value is exactly input, as
+// spelled in OCPP-J 1.6, Table 7. The match is case-sensitive and input is
+// not trimmed. For example, ParseErrorCode("NotSupported") returns
+// ErrorCodeNotSupported, but ParseErrorCode("notSupported") returns an error.
+//
+// It returns a [*ValidationError] with Field "ErrorCode" that wraps
+// [ErrInvalidMessage] if input is not one of the ErrorCode values.
+func ParseErrorCode(input string) (ErrorCode, error) {
+	code := ErrorCode(input)
+	if !code.IsValid() {
+		return "", invalid(fieldErrorCode, input, errorCodeRule, section423)
 	}
 
 	return code, nil
-}
-
-// String returns the wire-format string value.
-func (errorCode ErrorCode) String() string {
-	return string(errorCode)
 }

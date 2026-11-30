@@ -2,127 +2,93 @@ package ocpp16j_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16j"
 )
 
-func Test_ErrInvalidMessage_NonNil(t *testing.T) {
+func TestValidationError_Error(t *testing.T) {
 	t.Parallel()
 
-	if ocpp16j.ErrInvalidMessage == nil {
-		t.Fatal("ErrInvalidMessage is nil")
+	err := &ocpp16j.ValidationError{
+		Field:   "UniqueId",
+		Value:   "secret",
+		Rule:    "Maximum of 36 characters, to allow for GUIDs.",
+		Section: "4.1.4",
+		Err:     ocpp16j.ErrInvalidMessage,
+	}
+
+	want := "UniqueId: invalid OCPP-J message (6 bytes): maximum of 36 " +
+		"characters, to allow for GUIDs (OCPP-J 1.6 section 4.1.4)"
+	if err.Error() != want {
+		t.Fatalf(errFmtGotWantQ, err.Error(), want)
 	}
 }
 
-func Test_ErrUnsupportedMessageType_NonNil(t *testing.T) {
+func TestValidationError_Error_capitalWord(t *testing.T) {
 	t.Parallel()
 
-	if ocpp16j.ErrUnsupportedMessageType == nil {
-		t.Fatal("ErrUnsupportedMessageType is nil")
+	err := &ocpp16j.ValidationError{
+		Field:   "",
+		Value:   "x",
+		Rule:    "MUST be valid.",
+		Section: "",
+		Err:     ocpp16j.ErrInvalidMessage,
+	}
+
+	want := "invalid OCPP-J message (1 byte): MUST be valid"
+	if err.Error() != want {
+		t.Fatalf(errFmtGotWantQ, err.Error(), want)
 	}
 }
 
-func Test_ErrInvalidMessageID_NonNil(t *testing.T) {
+func TestValidationError_Error_empty(t *testing.T) {
 	t.Parallel()
 
-	if ocpp16j.ErrInvalidMessageID == nil {
-		t.Fatal("ErrInvalidMessageID is nil")
+	err := &ocpp16j.ValidationError{
+		Field: "", Value: "", Rule: "", Section: "", Err: nil,
+	}
+
+	if want := " (0 bytes)"; err.Error() != want {
+		t.Fatalf(errFmtGotWantQ, err.Error(), want)
 	}
 }
 
-func Test_ErrInvalidAction_NonNil(t *testing.T) {
+func TestValidationError_Error_oneLetterWord(t *testing.T) {
 	t.Parallel()
 
-	if ocpp16j.ErrInvalidAction == nil {
-		t.Fatal("ErrInvalidAction is nil")
+	err := &ocpp16j.ValidationError{
+		Field: "", Value: "", Rule: "A rule.", Section: "", Err: nil,
+	}
+
+	if want := " (0 bytes): a rule"; err.Error() != want {
+		t.Fatalf(errFmtGotWantQ, err.Error(), want)
 	}
 }
 
-func Test_ErrPayloadRequired_NonNil(t *testing.T) {
+func TestValidationError_Unwrap(t *testing.T) {
 	t.Parallel()
 
-	if ocpp16j.ErrPayloadRequired == nil {
-		t.Fatal("ErrPayloadRequired is nil")
+	err := &ocpp16j.ValidationError{
+		Field: "", Value: "", Rule: "", Section: "",
+		Err: ocpp16j.ErrUnsupportedMessageType,
+	}
+
+	if !errors.Is(err, ocpp16j.ErrUnsupportedMessageType) {
+		t.Fatal("errors.Is must find the sentinel error")
 	}
 }
 
-func Test_ErrPayloadDecode_NonNil(t *testing.T) {
+func TestValidationError_Error_doesNotPrintValue(t *testing.T) {
 	t.Parallel()
 
-	if ocpp16j.ErrPayloadDecode == nil {
-		t.Fatal("ErrPayloadDecode is nil")
-	}
-}
-
-func Test_ErrErrorCodeRequired_NonNil(t *testing.T) {
-	t.Parallel()
-
-	if ocpp16j.ErrErrorCodeRequired == nil {
-		t.Fatal("ErrErrorCodeRequired is nil")
-	}
-}
-
-func Test_ErrErrorDescriptionAbsent_NonNil(t *testing.T) {
-	t.Parallel()
-
-	if ocpp16j.ErrErrorDescriptionAbsent == nil {
-		t.Fatal("ErrErrorDescriptionAbsent is nil")
-	}
-}
-
-func Test_ErrErrorDetailsInvalid_NonNil(t *testing.T) {
-	t.Parallel()
-
-	if ocpp16j.ErrErrorDetailsInvalid == nil {
-		t.Fatal("ErrErrorDetailsInvalid is nil")
-	}
-}
-
-func Test_ErrActionAlreadyRegistered_NonNil(t *testing.T) {
-	t.Parallel()
-
-	if ocpp16j.ErrActionAlreadyRegistered == nil {
-		t.Fatal("ErrActionAlreadyRegistered is nil")
-	}
-}
-
-func Test_ErrUnknownAction_NonNil(t *testing.T) {
-	t.Parallel()
-
-	if ocpp16j.ErrUnknownAction == nil {
-		t.Fatal("ErrUnknownAction is nil")
-	}
-}
-
-const nextIndex = 1
-
-func Test_SentinelErrors_AreDistinct(t *testing.T) {
-	t.Parallel()
-
-	sentinels := []error{
-		ocpp16j.ErrInvalidMessage,
-		ocpp16j.ErrUnsupportedMessageType,
-		ocpp16j.ErrInvalidMessageID,
-		ocpp16j.ErrInvalidAction,
-		ocpp16j.ErrPayloadRequired,
-		ocpp16j.ErrPayloadDecode,
-		ocpp16j.ErrErrorCodeRequired,
-		ocpp16j.ErrErrorDescriptionAbsent,
-		ocpp16j.ErrErrorDetailsInvalid,
-		ocpp16j.ErrActionAlreadyRegistered,
-		ocpp16j.ErrUnknownAction,
+	_, err := ocpp16j.ParseErrorCode("RFID-SECRET-TOKEN")
+	if err == nil {
+		t.Fatal(errNoError)
 	}
 
-	for outer := range sentinels {
-		for inner := outer + nextIndex; inner < len(sentinels); inner++ {
-			if errors.Is(sentinels[outer], sentinels[inner]) {
-				t.Errorf(
-					"sentinel %d and %d are not distinct",
-					outer,
-					inner,
-				)
-			}
-		}
+	if got := err.Error(); strings.Contains(got, "RFID-SECRET-TOKEN") {
+		t.Fatalf("Error() must not print the value: %q", got)
 	}
 }

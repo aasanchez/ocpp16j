@@ -2,475 +2,266 @@ package ocpp16j_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16j"
 )
 
-const (
-	validCall = `[2, "19223201", "BootNotification",` +
-		` {"chargePointVendor": "VendorX"}]`
-	validCallResult = `[3, "19223201",` +
-		` {"status": "Accepted"}]`
-	validCallError = `[4, "19223201",` +
-		` "NotImplemented", "Unknown action", {}]`
-	errFmtParseNilGot   = "expected nil error, got %v"
-	errFmtParseExpGot   = "expected %v, got %v"
-	errFmtParseExpected = "expected %s, got %v"
-)
+// specCall is the BootNotification example of section 4.2.1, as printed.
+const specCall = `[2,
+  "19223201",
+  "BootNotification",
+  {"chargePointVendor": "VendorX", "chargePointModel": "SingleSocketCharger"}
+]`
 
-// --- Parse: valid messages ---
+// specCallResult is the BootNotification example of section 4.2.2.
+const specCallResult = `[3,
+  "19223201",
+  {"status":"Accepted", "currentTime":"2013-02-01T20:53:32.486Z", ` +
+	`"heartbeatInterval":300}
+]`
 
-func Test_Parse_ValidCall(t *testing.T) {
+// specCallError is the example of errata v1.0, item 3.7.
+const specCallError = `[4,
+  "162376037",
+  "NotSupported",
+  "SendLocalList.req not implemented",
+  {}
+]`
+
+// parseErr returns the error of Parse(data), or fails the test if there is
+// none.
+func parseErr(t *testing.T, data string) error {
+	t.Helper()
+
+	message, err := ocpp16j.Parse([]byte(data))
+	if err == nil {
+		t.Fatalf("expected an error, got %#v", message)
+	}
+
+	//nolint:wrapcheck // The tests inspect the error that Parse returns.
+	return err
+}
+
+func TestParse_specCall(t *testing.T) {
 	t.Parallel()
 
-	message, err := ocpp16j.Parse([]byte(validCall))
+	message, err := ocpp16j.Parse([]byte(specCall))
 	if err != nil {
-		t.Fatalf(errFmtParseNilGot, err)
+		t.Fatalf(errFmtUnexpected, err)
 	}
 
-	if !ocpp16j.IsCall(message) {
-		t.Fatalf(
-			errFmtParseExpected,
-			"Call", message.MessageType(),
-		)
+	call, isCall := message.(ocpp16j.Call)
+	if !isCall {
+		t.Fatalf("got %T, want ocpp16j.Call", message)
+	}
+
+	if call.UniqueId().Value() != sampleId ||
+		call.Action() != ocpp16j.ActionBootNotification {
+		t.Fatalf("unexpected Call: %+v", call)
 	}
 }
 
-func Test_Parse_ValidCall_UniqueId(t *testing.T) {
+func TestParse_specCallResult(t *testing.T) {
 	t.Parallel()
 
-	message, err := ocpp16j.Parse([]byte(validCall))
+	message, err := ocpp16j.Parse([]byte(specCallResult))
 	if err != nil {
-		t.Fatalf(errFmtParseNilGot, err)
+		t.Fatalf(errFmtUnexpected, err)
 	}
 
-	if message.MessageId() != testUniqueIdStr {
-		t.Fatalf(
-			errFmtStrExpGot,
-			testUniqueIdStr, message.MessageId(),
-		)
+	if _, isResult := message.(ocpp16j.CallResult); !isResult {
+		t.Fatalf("got %T, want ocpp16j.CallResult", message)
 	}
 }
 
-func Test_Parse_ValidCall_Action(t *testing.T) {
+func TestParse_specCallError(t *testing.T) {
 	t.Parallel()
 
-	message, err := ocpp16j.Parse([]byte(validCall))
+	message, err := ocpp16j.Parse([]byte(specCallError))
 	if err != nil {
-		t.Fatalf(errFmtParseNilGot, err)
+		t.Fatalf(errFmtUnexpected, err)
 	}
 
-	rawCall, castErr := ocpp16j.AsCall(message)
-	if castErr != nil {
-		t.Fatalf(errFmtParseNilGot, castErr)
-	}
-
-	expectedAction := "BootNotification"
-	if rawCall.Action != expectedAction {
-		t.Fatalf(
-			errFmtStrExpGot,
-			expectedAction, rawCall.Action,
-		)
+	callError, isError := message.(ocpp16j.CallError)
+	if !isError || callError.ErrorCode() != ocpp16j.ErrorCodeNotSupported ||
+		callError.ErrorDescription() != errataDescription {
+		t.Fatalf("unexpected message: %+v", message)
 	}
 }
 
-func Test_Parse_ValidCallResult(t *testing.T) {
+func TestParse_roundTrip(t *testing.T) {
 	t.Parallel()
 
-	message, err := ocpp16j.Parse(
-		[]byte(validCallResult),
-	)
+	message, err := ocpp16j.Parse([]byte(errataWire))
 	if err != nil {
-		t.Fatalf(errFmtParseNilGot, err)
+		t.Fatalf(errFmtUnexpected, err)
 	}
 
-	if !ocpp16j.IsCallResult(message) {
-		t.Fatalf(
-			errFmtParseExpected,
-			"CallResult", message.MessageType(),
-		)
+	if got := mustMarshal(t, message); got != errataWire {
+		t.Fatalf(errFmtGotWantQ, got, errataWire)
 	}
 }
 
-func Test_Parse_ValidCallError(t *testing.T) {
+func TestParse_unknownAction(t *testing.T) {
 	t.Parallel()
 
-	message, err := ocpp16j.Parse(
-		[]byte(validCallError),
-	)
+	// Table 7: an unknown Action is answered with NotImplemented, so the
+	// Call must be readable.
+	message, err := ocpp16j.Parse([]byte(`[2,"1","Unknown",{}]`))
 	if err != nil {
-		t.Fatalf(errFmtParseNilGot, err)
+		t.Fatalf(errFmtUnexpected, err)
 	}
 
-	if !ocpp16j.IsCallError(message) {
-		t.Fatalf(
-			errFmtParseExpected,
-			"CallError", message.MessageType(),
-		)
+	call, isCall := message.(ocpp16j.Call)
+	if !isCall || call.Action().IsValid() {
+		t.Fatal("an unknown Action must not be valid")
 	}
 }
 
-// --- Parse: invalid JSON ---
-
-func Test_Parse_InvalidJSON(t *testing.T) {
+func TestParse_emptyUniqueId(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16j.Parse([]byte(`not json`))
-	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrInvalidMessage, err,
-		)
-	}
-}
-
-func Test_Parse_EmptyArray(t *testing.T) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse([]byte(`[]`))
-	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrInvalidMessage, err,
-		)
-	}
-}
-
-func Test_Parse_NotAnArray(t *testing.T) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse([]byte(`{"type": 2}`))
-	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrInvalidMessage, err,
-		)
-	}
-}
-
-// --- Parse: bad MessageTypeId ---
-
-func Test_Parse_UnknownMessageType(t *testing.T) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse(
-		[]byte(`[9, "123", "Foo", {}]`),
-	)
-	if !errors.Is(
-		err, ocpp16j.ErrUnsupportedMessageType,
-	) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrUnsupportedMessageType, err,
-		)
-	}
-}
-
-func Test_Parse_StringMessageType(t *testing.T) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse(
-		[]byte(`["two", "123", "Foo", {}]`),
-	)
-	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrInvalidMessage, err,
-		)
-	}
-}
-
-// --- Parse Call: wrong element count ---
-
-func Test_Parse_Call_TooFewElements(t *testing.T) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse(
-		[]byte(`[2, "123", "Foo"]`),
-	)
-	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrInvalidMessage, err,
-		)
-	}
-}
-
-func Test_Parse_Call_TooManyElements(t *testing.T) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse(
-		[]byte(`[2, "123", "Foo", {}, "extra"]`),
-	)
-	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrInvalidMessage, err,
-		)
-	}
-}
-
-// --- Parse Call: bad UniqueId ---
-
-func Test_Parse_Call_EmptyUniqueId(t *testing.T) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse(
-		[]byte(`[2, "", "Foo", {}]`),
-	)
-	if !errors.Is(err, ocpp16j.ErrInvalidMessageID) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrInvalidMessageID, err,
-		)
-	}
-}
-
-func Test_Parse_Call_UniqueIdTooLong(t *testing.T) {
-	t.Parallel()
-
-	longId := `"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"`
-	input := `[2, ` + longId + `, "Foo", {}]`
-
-	_, err := ocpp16j.Parse([]byte(input))
-	if !errors.Is(err, ocpp16j.ErrInvalidMessageID) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrInvalidMessageID, err,
-		)
-	}
-}
-
-func Test_Parse_Call_UniqueIdNotString(t *testing.T) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse(
-		[]byte(`[2, 123, "Foo", {}]`),
-	)
-	if !errors.Is(err, ocpp16j.ErrInvalidMessageID) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrInvalidMessageID, err,
-		)
-	}
-}
-
-// --- Parse Call: bad Action ---
-
-func Test_Parse_Call_EmptyAction(t *testing.T) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse(
-		[]byte(`[2, "123", "", {}]`),
-	)
-	if !errors.Is(err, ocpp16j.ErrInvalidAction) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrInvalidAction, err,
-		)
-	}
-}
-
-func Test_Parse_Call_ActionNotString(t *testing.T) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse(
-		[]byte(`[2, "123", 42, {}]`),
-	)
-	if !errors.Is(err, ocpp16j.ErrInvalidAction) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrInvalidAction, err,
-		)
-	}
-}
-
-// --- Parse Call: payload variants ---
-
-func Test_Parse_Call_NullPayload(t *testing.T) {
-	t.Parallel()
-
-	message, err := ocpp16j.Parse(
-		[]byte(`[2, "123", "Foo", null]`),
-	)
+	message, err := ocpp16j.Parse([]byte(`[3,"",{}]`))
 	if err != nil {
-		t.Fatalf(errFmtParseNilGot, err)
+		t.Fatalf(errFmtUnexpected, err)
 	}
 
-	if !ocpp16j.IsCall(message) {
-		t.Fatal("expected Call message")
+	if message.UniqueId().Value() != "" {
+		t.Fatal("want the empty UniqueId")
 	}
 }
 
-func Test_Parse_Call_EmptyObjectPayload(t *testing.T) {
+func TestParse_invalidJSON(t *testing.T) {
 	t.Parallel()
 
-	message, err := ocpp16j.Parse(
-		[]byte(`[2, "123", "Foo", {}]`),
+	checkFieldSection(t, parseErr(t, `[2,"1"`), fieldMessage, "4.1.2")
+}
+
+func TestParse_notAnArray(t *testing.T) {
+	t.Parallel()
+
+	checkFieldSection(t, parseErr(t, `{"a":1}`), fieldMessage, "4.1")
+}
+
+func TestParse_emptyArray(t *testing.T) {
+	t.Parallel()
+
+	checkFieldSection(t, parseErr(t, `[]`), fieldMessage, "4.1")
+}
+
+func TestParse_unsupportedMessageType(t *testing.T) {
+	t.Parallel()
+
+	for _, data := range []string{
+		`[5,"1",{}]`, `[0,"1",{}]`, `["2","1","Heartbeat",{}]`,
+		`[2.0,"1","Heartbeat",{}]`, `[-2,"1",{}]`, `[300,"1",{}]`,
+	} {
+		err := parseErr(t, data)
+		if !errors.Is(err, ocpp16j.ErrUnsupportedMessageType) ||
+			validationError(t, err).Field != "MessageTypeId" {
+			t.Errorf("%s: got %v", data, err)
+		}
+	}
+}
+
+func TestParse_wrongLength(t *testing.T) {
+	t.Parallel()
+
+	sections := map[string]string{
+		`[2,"1","Heartbeat"]`:            section421,
+		`[2,"1","Heartbeat",{},{}]`:      section421,
+		`[3,"1"]`:                        "4.2.2",
+		`[3,"1",{},{}]`:                  "4.2.2",
+		`[4,"1","GenericError",""]`:      section423,
+		`[4,"1","GenericError","",{},1]`: section423,
+	}
+
+	for data, section := range sections {
+		checkFieldSection(t, parseErr(t, data), fieldMessage, section)
+	}
+}
+
+func TestParse_uniqueIdNotString(t *testing.T) {
+	t.Parallel()
+
+	checkFieldSection(
+		t,
+		parseErr(t, `[3,19223201,{}]`),
+		fieldUniqueId,
+		section414,
 	)
-	if err != nil {
-		t.Fatalf(errFmtParseNilGot, err)
-	}
+}
 
-	if !ocpp16j.IsCall(message) {
-		t.Fatal("expected Call message")
+func TestParse_uniqueIdNull(t *testing.T) {
+	t.Parallel()
+
+	checkFieldSection(t, parseErr(t, `[3,null,{}]`), fieldUniqueId, section414)
+}
+
+func TestParse_uniqueIdTooLong(t *testing.T) {
+	t.Parallel()
+
+	data := `[3,"` + strings.Repeat("x", maxUniqueIdLength+oneMore) + `",{}]`
+	checkFieldSection(t, parseErr(t, data), fieldUniqueId, section414)
+}
+
+func TestParse_actionNotString(t *testing.T) {
+	t.Parallel()
+
+	checkFieldSection(t, parseErr(t, `[2,"1",7,{}]`), "Action", section421)
+}
+
+func TestParse_errorCodeUnknown(t *testing.T) {
+	t.Parallel()
+
+	err := parseErr(t, `[4,"1","MadeUpError","",{}]`)
+	checkFieldSection(t, err, fieldErrorCode, section423)
+
+	if validationError(t, err).Value != `"MadeUpError"` {
+		t.Fatal("Value must hold the element as received")
 	}
 }
 
-// --- Parse CallResult: wrong element count ---
-
-func Test_Parse_CallResult_TooFewElements(t *testing.T) {
+func TestParse_errorCodeNotString(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16j.Parse([]byte(`[3, "123"]`))
-	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrInvalidMessage, err,
-		)
-	}
-}
-
-// --- Parse CallResult: bad UniqueId ---
-
-func Test_Parse_CallResult_EmptyUniqueId(t *testing.T) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse(
-		[]byte(`[3, "", {}]`),
+	checkFieldSection(
+		t,
+		parseErr(t, `[4,"1",1,"",{}]`),
+		fieldErrorCode,
+		section423,
 	)
-	if !errors.Is(err, ocpp16j.ErrInvalidMessageID) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrInvalidMessageID, err,
-		)
+}
+
+func TestParse_errorDescriptionNotString(t *testing.T) {
+	t.Parallel()
+
+	err := parseErr(t, `[4,"1","GenericError",null,{}]`)
+	checkFieldSection(t, err, "ErrorDescription", section423)
+}
+
+func TestParse_reportsEveryElement(t *testing.T) {
+	t.Parallel()
+
+	err := parseErr(t, `[4,1,"MadeUpError",2,{}]`)
+
+	const threeErrors = 3
+
+	joined, isJoined := err.(interface{ Unwrap() []error })
+	if !isJoined || len(joined.Unwrap()) != threeErrors {
+		t.Fatalf("expected three joined errors, got %v", err)
 	}
 }
 
-// --- Parse CallError: wrong element count ---
-
-func Test_Parse_CallError_TooFewElements(t *testing.T) {
+func TestParse_callReportsUniqueIdAndAction(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16j.Parse(
-		[]byte(`[4, "123", "NotImplemented", "desc"]`),
-	)
-	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrInvalidMessage, err,
-		)
-	}
-}
+	err := parseErr(t, `[2,1,2,{}]`)
 
-// --- Parse CallError: bad ErrorCode ---
-
-func Test_Parse_CallError_InvalidErrorCode(t *testing.T) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse(
-		[]byte(
-			`[4, "123", "MadeUp", "desc", {}]`,
-		),
-	)
-	if !errors.Is(err, ocpp16j.ErrErrorCodeRequired) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrErrorCodeRequired, err,
-		)
-	}
-}
-
-func Test_Parse_CallError_EmptyErrorCode(t *testing.T) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse(
-		[]byte(`[4, "123", "", "desc", {}]`),
-	)
-	if !errors.Is(err, ocpp16j.ErrErrorCodeRequired) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrErrorCodeRequired, err,
-		)
-	}
-}
-
-// --- Parse CallError: ErrorDescription ---
-
-func Test_Parse_CallError_EmptyDescription_Valid(
-	t *testing.T,
-) {
-	t.Parallel()
-
-	message, err := ocpp16j.Parse(
-		[]byte(
-			`[4, "123", "GenericError", "", {}]`,
-		),
-	)
-	if err != nil {
-		t.Fatalf(errFmtParseNilGot, err)
-	}
-
-	if !ocpp16j.IsCallError(message) {
-		t.Fatal("expected CallError message")
-	}
-}
-
-func Test_Parse_CallError_DescriptionNotString(
-	t *testing.T,
-) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse(
-		[]byte(
-			`[4, "123", "GenericError", 42, {}]`,
-		),
-	)
-	if !errors.Is(
-		err, ocpp16j.ErrErrorDescriptionAbsent,
-	) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrErrorDescriptionAbsent, err,
-		)
-	}
-}
-
-// --- Parse CallError: bad ErrorDetails ---
-
-func Test_Parse_CallError_DetailsNotObject(t *testing.T) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse(
-		[]byte(
-			`[4, "123", "GenericError", "desc", "bad"]`,
-		),
-	)
-	if !errors.Is(
-		err, ocpp16j.ErrErrorDetailsInvalid,
-	) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrErrorDetailsInvalid, err,
-		)
-	}
-}
-
-// --- Parse CallError: bad UniqueId ---
-
-func Test_Parse_CallError_EmptyUniqueId(t *testing.T) {
-	t.Parallel()
-
-	_, err := ocpp16j.Parse(
-		[]byte(
-			`[4, "", "GenericError", "desc", {}]`,
-		),
-	)
-	if !errors.Is(err, ocpp16j.ErrInvalidMessageID) {
-		t.Fatalf(
-			errFmtParseExpGot,
-			ocpp16j.ErrInvalidMessageID, err,
-		)
+	joined, isJoined := err.(interface{ Unwrap() []error })
+	if !isJoined || len(joined.Unwrap()) != twoErrors {
+		t.Fatalf("expected two joined errors, got %v", err)
 	}
 }

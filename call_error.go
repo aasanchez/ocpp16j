@@ -1,69 +1,119 @@
 package ocpp16j
 
-// CallError represents a CALLERROR message
-// (MessageTypeId 4) as defined in OCPP-J 1.6
-// specification section 4.2.3. A CallError consists of
-// 5 elements: MessageTypeId, UniqueId, ErrorCode,
-// ErrorDescription, and ErrorDetails. It is sent when a
-// CALL cannot be handled — either due to a transport
-// error or because the CALL content does not meet the
-// requirements for a proper message.
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+)
+
+// CallError is a CALLERROR message (MessageTypeId 4): the response to a
+// [Call] that could not be handled. Section 4.2.3: "A CallError always
+// consists of 5 elements: The standard elements MessageTypeId and UniqueId,
+// an errorCode string, an errorDescription string and an errorDetails
+// object."
+//
+//	[<MessageTypeId>, "<UniqueId>", "<errorCode>", "<errorDescription>",
+//	 {<errorDetails>}]
+//
+// Section 4.2.3 uses a CallError in two situations only: "An error occurred
+// during the transport of the message", and "The call is received but the
+// content of the call does not meet the requirements for a proper message."
+// Errata v1.0, item 3.2, adds: "When a server needs to report a 'failure to
+// process the message', the server SHALL use a Message Type: CallError
+// (MessageTypeNumber = 4)." Whether and when to send a CallError is the
+// decision of the application.
+//
+// A CallError is immutable: build it with [NewCallError] or [Parse], and
+// read it with its methods. The zero value is not a valid CallError.
+//
+// Spec: OCPP-J 1.6, section 4.2.3, Tables 6 and 7.
 type CallError struct {
-	UniqueId         UniqueId
-	ErrorCode        ErrorCode
-	ErrorDescription string
-	ErrorDetails     map[string]any
+	uniqueId         UniqueId
+	errorCode        ErrorCode
+	errorDescription string
+	errorDetails     json.RawMessage
 }
 
-// NewCallError creates a CALLERROR message
-// (MessageTypeId 4). The UniqueId MUST match the UniqueId
-// of the [Call] being responded to. ErrorDescription
-// should be filled in if possible; an empty string is
-// valid per the spec (section 4.2.3, Table 6). If
-// ErrorDetails is nil, it defaults to an empty JSON
-// object as required by the spec.
+// NewCallError returns the [CallError] with the given UniqueId, ErrorCode,
+// ErrorDescription and ErrorDetails. The UniqueId must be the one of the
+// Call it answers (Table 6). NewCallError keeps a copy of errorDetails.
+//
+// The ErrorDescription "Should be filled in if possible, otherwise a clear
+// empty string “”." The ErrorDetails "describes error details in an
+// undefined way. If there are no error details you MUST fill in an empty
+// object {}."
+//
+// It returns one error that joins a [*ValidationError] wrapping
+// [ErrInvalidMessage] for each argument that breaks a rule:
+//   - Field "ErrorCode" if errorCode is not one of the values of Table 7.
+//   - Field "ErrorDetails" if errorDetails is not valid JSON (section
+//     4.1.2).
 func NewCallError(
 	uniqueId UniqueId,
 	errorCode ErrorCode,
 	errorDescription string,
-	errorDetails map[string]any,
+	errorDetails json.RawMessage,
 ) (CallError, error) {
-	details := errorDetails
-	if details == nil {
-		details = map[string]any{}
+	var codeErr error
+	if !errorCode.IsValid() {
+		codeErr = invalid(
+			fieldErrorCode, errorCode.String(), errorCodeRule, section423,
+		)
+	}
+
+	err := errors.Join(codeErr, checkJSON(fieldErrorDetails, errorDetails))
+	if err != nil {
+		return CallError{}, err
 	}
 
 	return CallError{
-		UniqueId:         uniqueId,
-		ErrorCode:        errorCode,
-		ErrorDescription: errorDescription,
-		ErrorDetails:     details,
+		uniqueId:         uniqueId,
+		errorCode:        errorCode,
+		errorDescription: errorDescription,
+		errorDetails:     bytes.Clone(errorDetails),
 	}, nil
 }
 
-// MessageType returns the CallError MessageTypeId (4).
+// MessageType returns [MessageTypeCallError].
 func (CallError) MessageType() MessageType {
 	return MessageTypeCallError
 }
 
-// MessageId returns the UniqueId correlation identifier.
-func (rawCallError CallError) MessageId() string {
-	return rawCallError.UniqueId.String()
+// UniqueId returns the message ID of the CallError, the one of the Call it
+// answers (section 4.1.4).
+func (c CallError) UniqueId() UniqueId {
+	return c.uniqueId
 }
 
-// MarshalJSON serializes a CALLERROR to its canonical OCPP-J
-// array:
-// [4, "<UniqueId>", "<ErrorCode>", "<ErrorDescription>",
+// ErrorCode returns the errorCode of the CallError, one of the values of
+// Table 7.
+func (c CallError) ErrorCode() ErrorCode {
+	return c.errorCode
+}
+
+// ErrorDescription returns the errorDescription of the CallError. It can be
+// the empty string (Table 6).
+func (c CallError) ErrorDescription() string {
+	return c.errorDescription
+}
+
+// ErrorDetails returns a copy of the errorDetails of the CallError: "This
+// JSON object describes error details in an undefined way" (Table 6).
+func (c CallError) ErrorDetails() json.RawMessage {
+	return bytes.Clone(c.errorDetails)
+}
+
+// MarshalJSON returns the CallError as a JSON array:
 //
-//	{<ErrorDetails>}]
-func (rawCallError CallError) MarshalJSON() (
-	[]byte, error,
-) {
-	return marshalJSONArray(
+//	[4, "<UniqueId>", "<errorCode>", "<errorDescription>", {<errorDetails>}]
+func (c CallError) MarshalJSON() ([]byte, error) {
+	return marshalArray(
 		MessageTypeCallError,
-		rawCallError.UniqueId.String(),
-		rawCallError.ErrorCode.String(),
-		rawCallError.ErrorDescription,
-		rawCallError.ErrorDetails,
+		c.uniqueId.value,
+		c.errorCode,
+		c.errorDescription,
+		c.errorDetails,
 	)
 }
+
+func (CallError) message() {}

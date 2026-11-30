@@ -2,228 +2,104 @@ package ocpp16j_test
 
 import (
 	"encoding/json"
-	"errors"
 	"testing"
 
 	"github.com/aasanchez/ocpp16j"
 )
 
-const (
-	expectedCallElements = 4
-	nullPayloadStr       = "null"
-)
+// digitIndex is the index of the digit in the payload {"a":1}.
+const digitIndex = 5
 
-// --- Call struct ---
+// newBootCall returns the Call of the example of section 4.2.1.
+func newBootCall(t *testing.T) ocpp16j.Call {
+	t.Helper()
 
-func Test_Call_MessageType_ReturnsCall(t *testing.T) {
-	t.Parallel()
-
-	rawCall := ocpp16j.Call{
-		UniqueId: testUniqueId,
-		Action:   testAction,
-		Payload:  json.RawMessage(emptyPayload),
-	}
-
-	if rawCall.MessageType() != ocpp16j.MessageTypeCall {
-		t.Fatalf(
-			errFmtIntExpGot,
-			ocpp16j.MessageTypeCall,
-			rawCall.MessageType(),
-		)
-	}
-}
-
-func Test_Call_MessageId_ReturnsValue(t *testing.T) {
-	t.Parallel()
-
-	rawCall := ocpp16j.Call{
-		UniqueId: testUniqueId,
-		Action:   testAction,
-		Payload:  json.RawMessage(emptyPayload),
-	}
-
-	if rawCall.MessageId() != testUniqueIdStr {
-		t.Fatalf(
-			errFmtStrExpGot,
-			testUniqueId,
-			rawCall.MessageId(),
-		)
-	}
-}
-
-// --- NewCall ---
-
-func Test_NewCall_Success(t *testing.T) {
-	t.Parallel()
-
-	payload := map[string]string{"key": "value"}
-
-	rawCall, err := ocpp16j.NewCall(
-		testUniqueId, testAction, payload,
+	call, err := ocpp16j.NewCall(
+		mustUniqueId(t, sampleId),
+		ocpp16j.ActionBootNotification,
+		json.RawMessage(bootPayload),
 	)
 	if err != nil {
-		t.Fatalf(errFmtNilGot, err)
+		t.Fatalf(errFmtUnexpected, err)
 	}
 
-	if rawCall.UniqueId != testUniqueId {
-		t.Fatalf(
-			errFmtStrExpGot,
-			testUniqueId, rawCall.UniqueId,
-		)
-	}
+	return call
+}
 
-	if rawCall.Action != testAction {
-		t.Fatalf(
-			errFmtStrExpGot,
-			testAction, rawCall.Action,
-		)
-	}
+func TestNewCall_accessors(t *testing.T) {
+	t.Parallel()
 
-	if rawCall.Payload == nil {
-		t.Fatal("expected non-nil payload")
+	call := newBootCall(t)
+
+	if call.MessageType() != ocpp16j.MessageTypeCall ||
+		call.UniqueId().Value() != sampleId ||
+		call.Action() != ocpp16j.ActionBootNotification ||
+		string(call.Payload()) != bootPayload {
+		t.Fatalf("unexpected Call: %+v", call)
 	}
 }
 
-func Test_NewCall_EmptyAction(t *testing.T) {
+func TestNewCall_marshal(t *testing.T) {
+	t.Parallel()
+
+	want := `[2,"19223201","BootNotification",` + bootPayload + `]`
+	if got := mustMarshal(t, newBootCall(t)); got != want {
+		t.Fatalf(errFmtGotWantQ, got, want)
+	}
+}
+
+func TestNewCall_unknownAction(t *testing.T) {
+	t.Parallel()
+
+	call, err := ocpp16j.NewCall(
+		mustUniqueId(t, sampleId), "Unknown", json.RawMessage(emptyObject),
+	)
+	if err != nil {
+		t.Fatalf(errFmtUnexpected, err)
+	}
+
+	if call.Action().IsValid() {
+		t.Fatal("an unknown Action must not be valid")
+	}
+}
+
+func TestNewCall_invalidJSON(t *testing.T) {
 	t.Parallel()
 
 	_, err := ocpp16j.NewCall(
-		testUniqueId, "", nil,
+		mustUniqueId(t, sampleId),
+		ocpp16j.ActionHeartbeat,
+		json.RawMessage(`{`),
 	)
-	if !errors.Is(err, ocpp16j.ErrInvalidAction) {
-		t.Fatalf(
-			errFmtExpErrGot,
-			ocpp16j.ErrInvalidAction, err,
-		)
-	}
+	checkFieldSection(t, err, "Payload", "4.1.2")
 }
 
-func Test_NewCall_UnmarshalablePayload(t *testing.T) {
+func TestNewCall_copiesPayload(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16j.NewCall(
-		testUniqueId, testAction, make(chan int),
-	)
-	if !errors.Is(err, ocpp16j.ErrPayloadDecode) {
-		t.Fatalf(
-			errFmtExpErrGot,
-			ocpp16j.ErrPayloadDecode, err,
-		)
-	}
-}
+	payload := json.RawMessage(`{"a":1}`)
 
-func Test_NewCall_NilPayload(t *testing.T) {
-	t.Parallel()
-
-	rawCall, err := ocpp16j.NewCall(
-		testUniqueId, testAction, nil,
+	call, err := ocpp16j.NewCall(
+		mustUniqueId(t, sampleId), ocpp16j.ActionDataTransfer, payload,
 	)
 	if err != nil {
-		t.Fatalf(errFmtNilGot, err)
+		t.Fatalf(errFmtUnexpected, err)
 	}
 
-	if string(rawCall.Payload) != nullPayloadStr {
-		t.Fatalf(
-			errFmtStrExpGot,
-			nullPayloadStr, string(rawCall.Payload),
-		)
-	}
-}
+	payload[digitIndex] = '2'
 
-// --- Call MarshalJSON ---
-
-func Test_Call_MarshalJSON_ProducesValidArray(
-	t *testing.T,
-) {
-	t.Parallel()
-
-	rawCall := ocpp16j.Call{
-		UniqueId: testUniqueId,
-		Action:   testAction,
-		Payload:  json.RawMessage(emptyPayload),
-	}
-
-	data, err := json.Marshal(rawCall)
-	if err != nil {
-		t.Fatalf(errFmtNilGot, err)
-	}
-
-	var elements []json.RawMessage
-
-	unmarshalErr := json.Unmarshal(data, &elements)
-	if unmarshalErr != nil {
-		t.Fatalf("invalid JSON array: %v", unmarshalErr)
-	}
-
-	if len(elements) != expectedCallElements {
-		t.Fatalf(
-			errFmtElementCount,
-			expectedCallElements,
-			len(elements),
-		)
+	if string(call.Payload()) != `{"a":1}` {
+		t.Fatal("the Call must keep a copy of the payload")
 	}
 }
 
-func Test_Call_MarshalJSON_CorrectMessageTypeId(
-	t *testing.T,
-) {
+func TestCall_Payload_returnsCopy(t *testing.T) {
 	t.Parallel()
 
-	rawCall := ocpp16j.Call{
-		UniqueId: testUniqueId,
-		Action:   testAction,
-		Payload:  json.RawMessage(emptyPayload),
-	}
+	call := newBootCall(t)
+	call.Payload()[firstByte] = '['
 
-	data, marshalErr := json.Marshal(rawCall)
-	if marshalErr != nil {
-		t.Fatalf(errFmtNilGot, marshalErr)
-	}
-
-	var elements []json.RawMessage
-
-	_ = json.Unmarshal(data, &elements)
-
-	var messageTypeId uint8
-
-	_ = json.Unmarshal(elements[messageTypeIdIndex], &messageTypeId)
-
-	if messageTypeId != uint8(ocpp16j.MessageTypeCall) {
-		t.Fatalf(
-			errFmtIntExpGot,
-			ocpp16j.MessageTypeCall,
-			messageTypeId,
-		)
-	}
-}
-
-func Test_Call_MarshalJSON_CorrectUniqueId(
-	t *testing.T,
-) {
-	t.Parallel()
-
-	rawCall := ocpp16j.Call{
-		UniqueId: testUniqueId,
-		Action:   testAction,
-		Payload:  json.RawMessage(emptyPayload),
-	}
-
-	data, marshalErr := json.Marshal(rawCall)
-	if marshalErr != nil {
-		t.Fatalf(errFmtNilGot, marshalErr)
-	}
-
-	var elements []json.RawMessage
-
-	_ = json.Unmarshal(data, &elements)
-
-	var uniqueId string
-
-	_ = json.Unmarshal(elements[uniqueIdIndex], &uniqueId)
-
-	if uniqueId != testUniqueIdStr {
-		t.Fatalf(
-			errFmtStrExpGot, testUniqueIdStr, uniqueId,
-		)
+	if string(call.Payload()) != bootPayload {
+		t.Fatal("Payload must return a copy")
 	}
 }

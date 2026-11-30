@@ -1,46 +1,41 @@
-// Package ocpp16j implements the OCPP-J 1.6 RPC framework.
+// Package ocpp16j implements OCPP-J 1.6, the JSON encoding of the Open Charge
+// Point Protocol 1.6: the RPC framework of section 4 of the OCPP-J 1.6
+// specification.
 //
-// It focuses on wire-format correctness for the three OCPP-J
-// message types defined in section 4 of the OCPP-J 1.6
-// specification:
-//   - parsing OCPP-J messages (Call, CallResult, CallError)
-//   - validating the message wrapper: MessageTypeId, UniqueId,
-//     Action, Payload, ErrorCode, ErrorDescription, ErrorDetails
-//   - marshaling messages back to canonical OCPP-J arrays
-//   - decoding Payload through validating constructors from
-//     github.com/aasanchez/ocpp16messages
+// A Charge Point and a Central System exchange three kinds of message, each
+// a JSON array (section 4.2):
 //
-// The package does not implement Charge Point behavior, Central
-// System behavior, WebSocket session management, action routing,
-// or protocol state machines.
+//	Call:       [2, "<UniqueId>", "<Action>", {<Payload>}]
+//	CallResult: [3, "<UniqueId>", {<Payload>}]
+//	CallError:  [4, "<UniqueId>", "<errorCode>", "<errorDescription>",
+//	             {<errorDetails>}]
 //
-// # Typical Flow
+// [Parse] reads a message and returns a [Call], a [CallResult] or a
+// [CallError]. [NewCall], [NewCallResult] and [NewCallError] build one, and
+// [json.Marshal] writes it as a JSON array. The spec concepts are Go types:
+// [MessageType] (Table 2), [UniqueId] (Table 3), [Action] (Table 4) and
+// [ErrorCode] (Table 7).
 //
-// A common integration flow looks like this:
-//  1. Receive a raw JSON message (from a WebSocket, message
-//     broker, or any other source).
-//  2. Parse it with [Parse] to detect the message type.
-//  3. For a Call, use [AsCall] to extract the Call struct,
-//     then [Registry.Decode] to validate the Payload.
-//  4. Apply application logic outside this package.
-//  5. Build the response with [NewCallResult] or [NewCallError]
-//     and marshal it with [json.Marshal].
+// # A Call and its response
 //
-// # CallResult Context
+// A [CallResult] or [CallError] answers the [Call] with the same [UniqueId]
+// (section 4.1.4). A CallResult does not carry the Action, so the receiver
+// must remember which Action each UniqueId belongs to.
 //
-// OCPP-J CallResult messages do not carry the Action on the
-// wire:
+// # Errors
 //
-//	[3, "<UniqueId>", {<Payload>}]
+// Every rule that a message breaks is reported as a [*ValidationError] with
+// the element, the exact spec text of the rule and its section. It wraps
+// [ErrInvalidMessage], or [ErrUnsupportedMessageType] for a MessageTypeId
+// that is not 2, 3 or 4: section 4.1.3 says to ignore such a message. The
+// package never panics, logs or exits.
 //
-// The caller must track which Action a UniqueId corresponds
-// to in order to decode the Payload correctly.
+// # Scope
 //
-// # Response Encoding
-//
-// This package validates inbound Payloads by decoding them
-// into typed message values, but outbound Payloads are still
-// normal JSON. A typical pattern is: validate the outgoing
-// response with ocpp16messages, then wrap it in a CallResult
-// using [NewCallResult].
+// The package checks only what OCPP-J 1.6 states about a single message. It
+// does not open or manage WebSocket connections, keep track of the Calls in
+// progress, apply timeouts or decide when to send a CallError: that is the
+// work of the application. The rules of the OCPP 1.6 messages (chapter 6)
+// and types (chapter 7) belong to github.com/aasanchez/ocpp16messages and
+// github.com/aasanchez/ocpp16types.
 package ocpp16j
