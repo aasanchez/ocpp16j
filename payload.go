@@ -9,16 +9,22 @@ import (
 	"github.com/aasanchez/ocpp16messages/changeconfiguration"
 	"github.com/aasanchez/ocpp16messages/clearcache"
 	"github.com/aasanchez/ocpp16messages/datatransfer"
+	"github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
+	"github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
 	"github.com/aasanchez/ocpp16messages/getconfiguration"
+	"github.com/aasanchez/ocpp16messages/getdiagnostics"
+	"github.com/aasanchez/ocpp16messages/getlocallistversion"
 	"github.com/aasanchez/ocpp16messages/heartbeat"
 	"github.com/aasanchez/ocpp16messages/metervalues"
 	"github.com/aasanchez/ocpp16messages/remotestarttransaction"
 	"github.com/aasanchez/ocpp16messages/remotestoptransaction"
 	"github.com/aasanchez/ocpp16messages/reset"
+	"github.com/aasanchez/ocpp16messages/sendlocallist"
 	"github.com/aasanchez/ocpp16messages/starttransaction"
 	"github.com/aasanchez/ocpp16messages/statusnotification"
 	"github.com/aasanchez/ocpp16messages/stoptransaction"
 	"github.com/aasanchez/ocpp16messages/unlockconnector"
+	"github.com/aasanchez/ocpp16messages/updatefirmware"
 )
 
 // Payload is the set of OCPP 1.6 messages that [DecodePayload] and
@@ -41,8 +47,16 @@ type Payload interface {
 		clearcache.Conf |
 		datatransfer.Req |
 		datatransfer.Conf |
+		diagnosticsstatusnotification.Req |
+		diagnosticsstatusnotification.Conf |
+		firmwarestatusnotification.Req |
+		firmwarestatusnotification.Conf |
 		getconfiguration.Req |
 		getconfiguration.Conf |
+		getdiagnostics.Req |
+		getdiagnostics.Conf |
+		getlocallistversion.Req |
+		getlocallistversion.Conf |
 		heartbeat.Req |
 		heartbeat.Conf |
 		metervalues.Req |
@@ -53,6 +67,8 @@ type Payload interface {
 		remotestoptransaction.Conf |
 		reset.Req |
 		reset.Conf |
+		sendlocallist.Req |
+		sendlocallist.Conf |
 		starttransaction.Req |
 		starttransaction.Conf |
 		statusnotification.Req |
@@ -60,7 +76,9 @@ type Payload interface {
 		stoptransaction.Req |
 		stoptransaction.Conf |
 		unlockconnector.Req |
-		unlockconnector.Conf
+		unlockconnector.Conf |
+		updatefirmware.Req |
+		updatefirmware.Conf
 }
 
 // DecodePayload returns the OCPP 1.6 message P in payload, the JSON text of
@@ -139,16 +157,22 @@ func decodeTarget(target any, payload json.RawMessage) error {
 		decodeChangeConfiguration,
 		decodeClearCache,
 		decodeDataTransfer,
+		decodeDiagnosticsStatusNotification,
+		decodeFirmwareStatusNotification,
 		decodeGetConfiguration,
+		decodeGetDiagnostics,
+		decodeGetLocalListVersion,
 		decodeHeartbeat,
 		decodeMeterValues,
 		decodeRemoteStartTransaction,
 		decodeRemoteStopTransaction,
 		decodeReset,
+		decodeSendLocalList,
 		decodeStartTransaction,
 		decodeStatusNotification,
 		decodeStopTransaction,
 		decodeUnlockConnector,
+		decodeUpdateFirmware,
 	} {
 		if handled, err := decode(target, payload); handled {
 			return err
@@ -167,16 +191,22 @@ func encodeValue(value any) (json.RawMessage, error) {
 		encodeChangeConfiguration,
 		encodeClearCache,
 		encodeDataTransfer,
+		encodeDiagnosticsStatusNotification,
+		encodeFirmwareStatusNotification,
 		encodeGetConfiguration,
+		encodeGetDiagnostics,
+		encodeGetLocalListVersion,
 		encodeHeartbeat,
 		encodeMeterValues,
 		encodeRemoteStartTransaction,
 		encodeRemoteStopTransaction,
 		encodeReset,
+		encodeSendLocalList,
 		encodeStartTransaction,
 		encodeStatusNotification,
 		encodeStopTransaction,
 		encodeUnlockConnector,
+		encodeUpdateFirmware,
 	} {
 		if data, handled, err := encode(value); handled {
 			return data, err
@@ -287,4 +317,60 @@ func encodeStatus[E ~string](
 	}
 
 	return marshalPayload(statusJSON{Status: string(status)})
+}
+
+// decodeStatusNotice decodes the two messages of an Action whose request
+// has one required field, status, and whose confirmation has no fields,
+// such as DiagnosticsStatusNotification. status reads the field, fields
+// makes the fields of the request, and newReq and newConf are the
+// constructors of ocpp16messages.
+func decodeStatusNotice[R, C any, E ~string, F any](
+	target any,
+	payload json.RawMessage,
+	reqSection, confSection string,
+	status valueParser[E],
+	fields func(E) F,
+	newReq func(F) (R, error),
+	newConf func() C,
+) (bool, error) {
+	switch target := target.(type) {
+	case *R:
+		return true, decodeInto(
+			target, payload, request, reqSection,
+			func(obj *object) F {
+				return fields(required(obj, "status", status))
+			},
+			newReq,
+		)
+	case *C:
+		return true, decodeInto(
+			target, payload, confirmation, confSection,
+			noFields,
+			alwaysValid(func(struct{}) C { return newConf() }),
+		)
+	default:
+		return false, nil
+	}
+}
+
+// encodeStatusNotice encodes the two messages of an Action that
+// decodeStatusNotice decodes.
+func encodeStatusNotice[R interface{ Status() E }, C any, E ~string, F any](
+	value any,
+	section string,
+	fields func(E) F,
+	newReq func(F) (R, error),
+) (json.RawMessage, bool, error) {
+	switch value := value.(type) {
+	case R:
+		_, buildErr := newReq(fields(value.Status()))
+
+		data, err := encodeStatus(section, buildErr, value.Status())
+
+		return data, true, err
+	case C:
+		return emptyPayload(), true, nil
+	default:
+		return nil, false, nil
+	}
 }

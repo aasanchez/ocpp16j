@@ -41,6 +41,7 @@ const (
 	typeString   = "String"
 	typeBoolean  = "boolean"
 	typeDecimal  = "decimal"
+	typeAnyURI   = "anyURI"
 )
 
 // integerBits makes strconv.ParseInt return a number in the range of

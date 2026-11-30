@@ -73,6 +73,14 @@ with the section names of Conventional Changelog. The project follows
   A decimal is a JSON number; `DecodePayload` writes one with an exponent,
   such as `1.5e1`, in decimal notation. ([#30])
 
+- `DecodePayload` and `EncodePayload` also cover the Firmware Management
+  and Local Auth List Management Actions: GetDiagnostics,
+  DiagnosticsStatusNotification, FirmwareStatusNotification,
+  UpdateFirmware, GetLocalListVersion and SendLocalList, with the class
+  AuthorizationData. retries and retryInterval are integers (errata v1.0,
+  item 2.4), and expiryDate and parentIdTag belong inside idTagInfo
+  (errata v1.0, item 2.2). ([#31])
+
 ### Bug Fixes
 
 - `Parse`, `NewCall`, `NewCallResult`, `NewCallError` and `NewUniqueId`
@@ -140,3 +148,4 @@ with the section names of Conventional Changelog. The project follows
 [#28]: https://github.com/aasanchez/ocpp16j/pull/28
 [#29]: https://github.com/aasanchez/ocpp16j/pull/29
 [#30]: https://github.com/aasanchez/ocpp16j/pull/30
+[#31]: https://github.com/aasanchez/ocpp16j/pull/31
