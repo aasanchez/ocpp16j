@@ -1,18 +1,18 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"encoding/json"
 	"fmt"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 func ExampleNewCallError() {
-	uniqueId, _ := ocpp16json.NewUniqueId("19223201")
+	uniqueId, _ := ocpp16j.NewUniqueId("19223201")
 
-	rawCallError, err := ocpp16json.NewCallError(
+	rawCallError, err := ocpp16j.NewCallError(
 		uniqueId,
-		ocpp16json.NotImplemented,
+		ocpp16j.NotImplemented,
 		"Unknown action",
 		map[string]any{},
 	)

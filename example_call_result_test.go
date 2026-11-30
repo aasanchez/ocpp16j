@@ -1,20 +1,20 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"encoding/json"
 	"fmt"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 func ExampleNewCallResult() {
-	uniqueId, _ := ocpp16json.NewUniqueId("19223201")
+	uniqueId, _ := ocpp16j.NewUniqueId("19223201")
 
 	payload := map[string]string{
 		"status": "Accepted",
 	}
 
-	result, err := ocpp16json.NewCallResult(
+	result, err := ocpp16j.NewCallResult(
 		uniqueId, payload,
 	)
 	if err != nil {

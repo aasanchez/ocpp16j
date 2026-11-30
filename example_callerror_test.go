@@ -1,10 +1,10 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"encoding/json"
 	"fmt"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 // ExampleParse_unknownActionCallError demonstrates how a
@@ -15,18 +15,18 @@ func ExampleParse_unknownActionCallError() {
 		`[2, "req-99", "CustomAction", {}]`,
 	)
 
-	message, _ := ocpp16json.Parse(wire)
-	rawCall, _ := ocpp16json.AsCall(message)
+	message, _ := ocpp16j.Parse(wire)
+	rawCall, _ := ocpp16j.AsCall(message)
 
-	registry := ocpp16json.NewRegistry()
+	registry := ocpp16j.NewRegistry()
 
 	_, decodeErr := registry.Decode(
 		rawCall.Action, rawCall.Payload,
 	)
 
-	callError, _ := ocpp16json.NewCallError(
+	callError, _ := ocpp16j.NewCallError(
 		rawCall.UniqueId,
-		ocpp16json.NotImplemented,
+		ocpp16j.NotImplemented,
 		decodeErr.Error(),
 		map[string]any{},
 	)
@@ -52,9 +52,9 @@ func ExampleParse_callErrorFromWire() {
 			` "Missing required field", {}]`,
 	)
 
-	message, _ := ocpp16json.Parse(wire)
+	message, _ := ocpp16j.Parse(wire)
 
-	fmt.Println(ocpp16json.IsCallError(message))
+	fmt.Println(ocpp16j.IsCallError(message))
 	fmt.Println(message.MessageId())
 
 	// Output:

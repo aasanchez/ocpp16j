@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 // tooLongUniqueId is one character more than Table 3 allows.
@@ -58,7 +58,7 @@ func FuzzParse(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, data []byte) {
-		message, parseErr := ocpp16json.Parse(data)
+		message, parseErr := ocpp16j.Parse(data)
 		if parseErr != nil {
 			return
 		}
@@ -68,7 +68,7 @@ func FuzzParse(f *testing.F) {
 			t.Fatalf("marshal failed: %v", marshalErr)
 		}
 
-		reparsed, reparseErr := ocpp16json.Parse(wireBytes)
+		reparsed, reparseErr := ocpp16j.Parse(wireBytes)
 		if reparseErr != nil {
 			t.Fatalf(
 				"round-trip parse failed: %v\noriginal: %s\n"+
@@ -85,7 +85,7 @@ func FuzzParse(f *testing.F) {
 // message again does not give the same bytes.
 func checkSameWire(
 	t *testing.T,
-	reparsed ocpp16json.Message,
+	reparsed ocpp16j.Message,
 	wireBytes []byte,
 ) {
 	t.Helper()

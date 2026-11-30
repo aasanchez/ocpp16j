@@ -1,4 +1,4 @@
-package ocpp16json
+package ocpp16j
 
 import (
 	"errors"

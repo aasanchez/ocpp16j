@@ -1,10 +1,10 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"errors"
 	"testing"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 const (
@@ -14,18 +14,18 @@ const (
 	totalErrorCodes  = 10
 )
 
-func allErrorCodes() []ocpp16json.ErrorCode {
-	return []ocpp16json.ErrorCode{
-		ocpp16json.NotImplemented,
-		ocpp16json.NotSupported,
-		ocpp16json.InternalError,
-		ocpp16json.ProtocolError,
-		ocpp16json.SecurityError,
-		ocpp16json.FormationViolation,
-		ocpp16json.PropertyConstraintViolation,
-		ocpp16json.OccurenceConstraintViolation,
-		ocpp16json.TypeConstraintViolation,
-		ocpp16json.GenericError,
+func allErrorCodes() []ocpp16j.ErrorCode {
+	return []ocpp16j.ErrorCode{
+		ocpp16j.NotImplemented,
+		ocpp16j.NotSupported,
+		ocpp16j.InternalError,
+		ocpp16j.ProtocolError,
+		ocpp16j.SecurityError,
+		ocpp16j.FormationViolation,
+		ocpp16j.PropertyConstraintViolation,
+		ocpp16j.OccurenceConstraintViolation,
+		ocpp16j.TypeConstraintViolation,
+		ocpp16j.GenericError,
 	}
 }
 
@@ -44,7 +44,7 @@ func Test_ErrorCode_AllTenConstantsExist(t *testing.T) {
 func Test_ErrorCode_AllConstantsAreDistinct(t *testing.T) {
 	t.Parallel()
 
-	seen := make(map[ocpp16json.ErrorCode]bool)
+	seen := make(map[ocpp16j.ErrorCode]bool)
 
 	for _, code := range allErrorCodes() {
 		if seen[code] {
@@ -59,7 +59,7 @@ func Test_NewErrorCode_AllValidCodesAccepted(t *testing.T) {
 	t.Parallel()
 
 	for _, expected := range allErrorCodes() {
-		code, err := ocpp16json.NewErrorCode(
+		code, err := ocpp16j.NewErrorCode(
 			expected.String(),
 		)
 		if err != nil {
@@ -79,8 +79,8 @@ func Test_NewErrorCode_AllValidCodesAccepted(t *testing.T) {
 func Test_NewErrorCode_Empty(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.NewErrorCode("")
-	if !errors.Is(err, ocpp16json.ErrErrorCodeRequired) {
+	_, err := ocpp16j.NewErrorCode("")
+	if !errors.Is(err, ocpp16j.ErrErrorCodeRequired) {
 		t.Fatalf(errFmtExpCodeReq, err)
 	}
 }
@@ -88,8 +88,8 @@ func Test_NewErrorCode_Empty(t *testing.T) {
 func Test_NewErrorCode_InvalidValue(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.NewErrorCode("MadeUpError")
-	if !errors.Is(err, ocpp16json.ErrErrorCodeRequired) {
+	_, err := ocpp16j.NewErrorCode("MadeUpError")
+	if !errors.Is(err, ocpp16j.ErrErrorCodeRequired) {
 		t.Fatalf(errFmtExpCodeReq, err)
 	}
 }
@@ -97,7 +97,7 @@ func Test_NewErrorCode_InvalidValue(t *testing.T) {
 func Test_ErrorCode_OccurenceSpelling(t *testing.T) {
 	t.Parallel()
 
-	code := ocpp16json.OccurenceConstraintViolation
+	code := ocpp16j.OccurenceConstraintViolation
 	expected := "OccurenceConstraintViolation"
 
 	if code.String() != expected {

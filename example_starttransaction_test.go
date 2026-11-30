@@ -1,9 +1,9 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"fmt"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 	"github.com/aasanchez/ocpp16messages/starttransaction"
 )
 
@@ -20,12 +20,12 @@ func ExampleParse_startTransactionRequest() {
 			` "2024-01-15T08:00:00Z"}]`,
 	)
 
-	message, _ := ocpp16json.Parse(wire)
-	rawCall, _ := ocpp16json.AsCall(message)
+	message, _ := ocpp16j.Parse(wire)
+	rawCall, _ := ocpp16j.AsCall(message)
 
-	registry := ocpp16json.NewRegistry()
+	registry := ocpp16j.NewRegistry()
 
-	decoder := ocpp16json.JSONDecoder(
+	decoder := ocpp16j.JSONDecoder(
 		starttransaction.Req,
 	)
 	_ = registry.Register("StartTransaction", decoder)
@@ -67,12 +67,12 @@ func ExampleParse_startTransactionWrongType() {
 			` "2024-01-15T08:00:00Z"}]`,
 	)
 
-	message, _ := ocpp16json.Parse(wire)
-	rawCall, _ := ocpp16json.AsCall(message)
+	message, _ := ocpp16j.Parse(wire)
+	rawCall, _ := ocpp16j.AsCall(message)
 
-	registry := ocpp16json.NewRegistry()
+	registry := ocpp16j.NewRegistry()
 
-	decoder := ocpp16json.JSONDecoder(
+	decoder := ocpp16j.JSONDecoder(
 		starttransaction.Req,
 	)
 	_ = registry.Register("StartTransaction", decoder)

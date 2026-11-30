@@ -1,10 +1,10 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"encoding/json"
 	"fmt"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 	"github.com/aasanchez/ocpp16messages/heartbeat"
 )
 
@@ -16,18 +16,18 @@ func ExampleParse_heartbeatRequest() {
 		`[2, "42", "Heartbeat", {}]`,
 	)
 
-	message, parseErr := ocpp16json.Parse(wire)
+	message, parseErr := ocpp16j.Parse(wire)
 	if parseErr != nil {
 		fmt.Println(parseErr)
 
 		return
 	}
 
-	rawCall, _ := ocpp16json.AsCall(message)
+	rawCall, _ := ocpp16j.AsCall(message)
 
-	registry := ocpp16json.NewRegistry()
+	registry := ocpp16j.NewRegistry()
 
-	decoder := ocpp16json.JSONDecoder(heartbeat.Req)
+	decoder := ocpp16j.JSONDecoder(heartbeat.Req)
 	_ = registry.Register("Heartbeat", decoder)
 
 	_, decodeErr := registry.Decode(
@@ -51,13 +51,13 @@ func ExampleParse_heartbeatRequest() {
 // Heartbeat.conf CALLRESULT with the Central System's
 // current time.
 func ExampleParse_heartbeatResponse() {
-	uniqueId, _ := ocpp16json.NewUniqueId("42")
+	uniqueId, _ := ocpp16j.NewUniqueId("42")
 
 	payload := map[string]string{
 		"currentTime": "2024-01-15T10:30:00Z",
 	}
 
-	callResult, _ := ocpp16json.NewCallResult(
+	callResult, _ := ocpp16j.NewCallResult(
 		uniqueId, payload,
 	)
 

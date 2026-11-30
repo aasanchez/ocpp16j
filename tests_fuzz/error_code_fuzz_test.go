@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 // longGarbageLength is the length of a long garbage seed.
@@ -65,7 +65,7 @@ func FuzzNewErrorCode(f *testing.F) {
 	valid := validCodes()
 
 	f.Fuzz(func(t *testing.T, input string) {
-		code, err := ocpp16json.NewErrorCode(input)
+		code, err := ocpp16j.NewErrorCode(input)
 
 		if (err == nil) != valid[input] {
 			t.Fatalf(

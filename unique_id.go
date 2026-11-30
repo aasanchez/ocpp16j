@@ -1,4 +1,4 @@
-package ocpp16json
+package ocpp16j
 
 // maxUniqueIdLength is the maximum length of a UniqueId as
 // defined in OCPP-J 1.6 specification section 4.1.4, Table 3:

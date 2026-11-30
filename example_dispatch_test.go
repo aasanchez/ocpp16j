@@ -1,9 +1,9 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"fmt"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 	"github.com/aasanchez/ocpp16messages/bootnotification"
 )
 
@@ -19,7 +19,7 @@ func ExampleParse_dispatch() {
 	)
 
 	// Step 1: Parse — detects the message type.
-	message, parseErr := ocpp16json.Parse(wire)
+	message, parseErr := ocpp16j.Parse(wire)
 	if parseErr != nil {
 		fmt.Println(parseErr)
 
@@ -29,17 +29,17 @@ func ExampleParse_dispatch() {
 	// Step 2: Detect — is it a Call, CallResult, or
 	// CallError?
 	switch {
-	case ocpp16json.IsCall(message):
-		rawCall, _ := ocpp16json.AsCall(message)
+	case ocpp16j.IsCall(message):
+		rawCall, _ := ocpp16j.AsCall(message)
 
 		fmt.Println("Received CALL")
 		fmt.Println("Action:", rawCall.Action)
 
 		// Step 3: Decode the Payload based on the Action.
-		registry := ocpp16json.NewRegistry()
+		registry := ocpp16j.NewRegistry()
 		_ = registry.Register(
 			"BootNotification",
-			ocpp16json.JSONDecoder(bootnotification.Req),
+			ocpp16j.JSONDecoder(bootnotification.Req),
 		)
 
 		result, decodeErr := registry.Decode(
@@ -61,11 +61,11 @@ func ExampleParse_dispatch() {
 		fmt.Println("Vendor:", req.ChargePointVendor)
 		fmt.Println("Model:", req.ChargePointModel)
 
-	case ocpp16json.IsCallResult(message):
+	case ocpp16j.IsCallResult(message):
 		fmt.Println("Received CALLRESULT for",
 			message.MessageId())
 
-	case ocpp16json.IsCallError(message):
+	case ocpp16j.IsCallError(message):
 		fmt.Println("Received CALLERROR for",
 			message.MessageId())
 

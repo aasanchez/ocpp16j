@@ -1,9 +1,9 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"fmt"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 const errPrefix = "error:"
@@ -14,7 +14,7 @@ func ExampleParse() {
 			` {"chargePointVendor": "VendorX"}]`,
 	)
 
-	message, err := ocpp16json.Parse(data)
+	message, err := ocpp16j.Parse(data)
 	if err != nil {
 		fmt.Println(errPrefix, err)
 
@@ -23,7 +23,7 @@ func ExampleParse() {
 
 	fmt.Println(message.MessageType())
 	fmt.Println(message.MessageId())
-	fmt.Println(ocpp16json.IsCall(message))
+	fmt.Println(ocpp16j.IsCall(message))
 
 	// Output:
 	// 2
@@ -37,7 +37,7 @@ func ExampleParse_callResult() {
 			` {"status": "Accepted"}]`,
 	)
 
-	message, err := ocpp16json.Parse(data)
+	message, err := ocpp16j.Parse(data)
 	if err != nil {
 		fmt.Println(errPrefix, err)
 
@@ -45,7 +45,7 @@ func ExampleParse_callResult() {
 	}
 
 	fmt.Println(message.MessageType())
-	fmt.Println(ocpp16json.IsCallResult(message))
+	fmt.Println(ocpp16j.IsCallResult(message))
 
 	// Output:
 	// 3
@@ -58,7 +58,7 @@ func ExampleParse_callError() {
 			` "Unknown action", {}]`,
 	)
 
-	message, err := ocpp16json.Parse(data)
+	message, err := ocpp16j.Parse(data)
 	if err != nil {
 		fmt.Println(errPrefix, err)
 
@@ -66,7 +66,7 @@ func ExampleParse_callError() {
 	}
 
 	fmt.Println(message.MessageType())
-	fmt.Println(ocpp16json.IsCallError(message))
+	fmt.Println(ocpp16j.IsCallError(message))
 
 	// Output:
 	// 4

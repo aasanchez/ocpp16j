@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"testing"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 const (
@@ -65,7 +65,7 @@ func TestParse_Concurrent(t *testing.T) {
 	runConcurrent(t, func(_ int, iteration int) error {
 		wire := wires[iteration%len(wires)]
 
-		_, err := ocpp16json.Parse(wire)
+		_, err := ocpp16j.Parse(wire)
 		if err != nil {
 			return fmt.Errorf("parse %s: %w", wire, err)
 		}
@@ -79,7 +79,7 @@ func TestParse_Concurrent(t *testing.T) {
 func TestMarshal_ConcurrentSameMessage(t *testing.T) {
 	t.Parallel()
 
-	message, parseErr := ocpp16json.Parse([]byte(callErrorWire))
+	message, parseErr := ocpp16j.Parse([]byte(callErrorWire))
 	if parseErr != nil {
 		t.Fatal(parseErr)
 	}
@@ -103,8 +103,8 @@ func TestMarshal_ConcurrentSameMessage(t *testing.T) {
 func TestRegistry_ConcurrentRegisterAndDecode(t *testing.T) {
 	t.Parallel()
 
-	registry := ocpp16json.NewRegistry()
-	decoder := ocpp16json.JSONDecoder(testConstructor)
+	registry := ocpp16j.NewRegistry()
+	decoder := ocpp16j.JSONDecoder(testConstructor)
 
 	registerErr := registry.Register(testAction, decoder)
 	if registerErr != nil {
@@ -133,11 +133,11 @@ func TestConstructors_Concurrent(t *testing.T) {
 	t.Parallel()
 
 	runConcurrent(t, func(_ int, _ int) error {
-		uniqueId, idErr := ocpp16json.NewUniqueId("19223201")
-		errorCode, codeErr := ocpp16json.NewErrorCode("NotSupported")
-		_, callErr := ocpp16json.NewCall(uniqueId, testAction, nil)
-		_, resultErr := ocpp16json.NewCallResult(uniqueId, nil)
-		_, errorErr := ocpp16json.NewCallError(
+		uniqueId, idErr := ocpp16j.NewUniqueId("19223201")
+		errorCode, codeErr := ocpp16j.NewErrorCode("NotSupported")
+		_, callErr := ocpp16j.NewCall(uniqueId, testAction, nil)
+		_, resultErr := ocpp16j.NewCallResult(uniqueId, nil)
+		_, errorErr := ocpp16j.NewCallError(
 			uniqueId, errorCode, "", nil,
 		)
 

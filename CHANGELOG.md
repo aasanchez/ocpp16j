@@ -8,6 +8,13 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### ⚠ BREAKING CHANGES
+
+- The package name is `ocpp16j`, the last element of the module path, as in
+  `ocpp16types` and `ocpp16messages`. It was `ocpp16json`. To upgrade,
+  drop the `ocpp16json` import alias and write `ocpp16j.Parse` instead of
+  `ocpp16json.Parse`. ([#26])
+
 ### Documentation
 
 - `README.md`, `AGENTS.md` and `CONTRIBUTING.md` follow the same structure
@@ -55,3 +62,4 @@ with the section names of Conventional Changelog. The project follows
 [#23]: https://github.com/aasanchez/ocpp16j/pull/23
 [#24]: https://github.com/aasanchez/ocpp16j/pull/24
 [#25]: https://github.com/aasanchez/ocpp16j/pull/25
+[#26]: https://github.com/aasanchez/ocpp16j/pull/26

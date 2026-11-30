@@ -1,13 +1,13 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"fmt"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 func ExampleNewErrorCode() {
-	code, err := ocpp16json.NewErrorCode("GenericError")
+	code, err := ocpp16j.NewErrorCode("GenericError")
 	if err != nil {
 		fmt.Println(errPrefix, err)
 
