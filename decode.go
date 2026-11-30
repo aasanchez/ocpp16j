@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"maps"
-	"math"
 	"slices"
 	"strconv"
 
@@ -41,14 +40,21 @@ const (
 	typeString   = "String"
 )
 
-// intBits makes strconv.ParseInt return a number that fits in an int.
-const intBits = 0
+// integerBits makes strconv.ParseInt return a number in the range of
+// [types.Integer], a signed 32-bit integer, on every platform.
+const integerBits = 32
+
+// integerRule is the Rule of ocpp16types for a value out of the range of
+// [types.Integer]. On a 32-bit platform every int fits in that range, so
+// types.NewInteger cannot reject a number that strconv.ParseInt cuts. The
+// decoder then reports the fault itself, with the same Rule.
+const integerRule = "package limit: a signed 32-bit integer, -2147483648 to " +
+	"2147483647 (xs:int in the OCPP 1.6 SOAP schema)"
 
 // Bytes that start a JSON value.
 const (
 	quote      = '"'
 	arrayStart = '['
-	minus      = '-'
 )
 
 // payloadKind tells a request from a confirmation, for the rule that the
@@ -409,23 +415,31 @@ func integer(
 	path string,
 	raw json.RawMessage,
 ) (types.Integer, bool) {
-	number, parseErr := strconv.ParseInt(string(raw), decimalBase, intBits)
-	if errors.Is(parseErr, strconv.ErrRange) {
-		number = math.MaxInt
-		if raw[firstByte] == minus {
-			number = math.MinInt
-		}
-	} else if parseErr != nil {
+	number, parseErr := strconv.ParseInt(
+		string(raw), decimalBase, integerBits,
+	)
+	if parseErr != nil && !errors.Is(parseErr, strconv.ErrRange) {
 		obj.dec.typeFault(path, string(raw), typeInteger, obj.section)
 
 		return types.Integer{}, false
 	}
 
 	value, err := types.NewInteger(int(number))
+	if parseErr != nil {
+		err = &types.ValidationError{
+			Field:   "",
+			Type:    typeInteger,
+			Value:   string(raw),
+			Rule:    integerRule,
+			Section: "",
+			Err:     types.ErrInvalidValue,
+		}
+	}
+
 	if err != nil {
 		obj.dec.valueFaults(path, string(raw), obj.section, err)
 
-		return value, false
+		return types.Integer{}, false
 	}
 
 	return value, true

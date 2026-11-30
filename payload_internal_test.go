@@ -3,7 +3,11 @@ package ocpp16j
 import (
 	"encoding/json"
 	"errors"
+	"math"
+	"strconv"
 	"testing"
+
+	types "github.com/aasanchez/ocpp16types"
 )
 
 func TestDecodeTarget_notPayload(t *testing.T) {
@@ -66,5 +70,23 @@ func TestJoinPath(t *testing.T) {
 		if got := joinPath(test.path, test.field); got != test.want {
 			t.Fatalf("got %q, want %q", got, test.want)
 		}
+	}
+}
+
+func TestIntegerRule(t *testing.T) {
+	t.Parallel()
+
+	if strconv.IntSize == integerBits {
+		t.Skip("types.NewInteger rejects no int on a 32-bit platform")
+	}
+
+	tooLarge := math.MaxInt32
+	tooLarge++
+
+	_, err := types.NewInteger(tooLarge)
+
+	var cause *types.ValidationError
+	if !errors.As(err, &cause) || cause.Rule != integerRule {
+		t.Fatalf("integerRule differs from ocpp16types: %v", err)
 	}
 }
