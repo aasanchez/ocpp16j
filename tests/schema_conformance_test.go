@@ -607,20 +607,16 @@ func fields(rules *schema, path string) []field {
 }
 
 // nestedFields returns the fields inside the field at path: those of an
-// object, or the first item of an array of objects and its fields.
+// object, or the first item of an array and the fields inside it.
 func nestedFields(rules *schema, path string) []field {
 	switch rules.Type {
 	case jsonObject:
 		return fields(rules, path)
 	case jsonArray:
-		if rules.Items.Type != jsonObject {
-			return nil
-		}
-
 		itemPath := path + schemaFirstItem
 		item := field{path: itemPath, schema: rules.Items, required: false}
 
-		return append([]field{item}, fields(rules.Items, itemPath)...)
+		return append([]field{item}, nestedFields(rules.Items, itemPath)...)
 	default:
 		return nil
 	}
