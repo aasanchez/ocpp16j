@@ -22,7 +22,9 @@ nothing else:
 - WebSocket connections, timeouts, matching a `CallResult` to its `Call` and
   every other piece of workflow belong to the application.
 
-Do not check a chapter 6 or chapter 7 rule again here.
+Do not check a chapter 6 or chapter 7 rule again here. The payload codec
+reads JSON into the types of `ocpp16messages` and `ocpp16types` through
+their constructors, and maps their errors to the ErrorCode of Table 7.
 
 ## Terminology
 
@@ -37,6 +39,7 @@ feel like reading the spec.
 | Action | The case-sensitive name of the remote procedure (Table 4) |
 | Payload | The JSON object with the arguments or the result; `null` and `{}` are both allowed when there is no payload (Tables 4 and 5) |
 | Call, CallResult, CallError | Message types 2, 3 and 4 |
+| Req, Conf | The request and the confirmation of an Action: the Payload of a Call and of its CallResult. The types are those of `ocpp16messages` (chapter 6) |
 | ErrorCode | A code of Table 7, with the spec spelling, also `OccurenceConstraintViolation` and `FormationViolation` (errata 5.1, 5.2) |
 | ErrorDescription | "Should be filled in if possible, otherwise a clear empty string" (Table 6) |
 | ErrorDetails | A JSON object; `{}` when there are no details (Table 6) |

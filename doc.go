@@ -16,6 +16,23 @@
 // [MessageType] (Table 2), [UniqueId] (Table 3), [Action] (Table 4) and
 // [ErrorCode] (Table 7).
 //
+// # Payloads
+//
+// The Payload of a Call is the request (Req) of its Action, and the
+// Payload of a CallResult is the confirmation (Conf) of the Action of the
+// Call it answers. The packages of github.com/aasanchez/ocpp16messages
+// define these messages (OCPP 1.6, chapter 6). [DecodePayload] reads a
+// Payload as one of them, and [EncodePayload] writes one as a Payload:
+//
+//	req, err := ocpp16j.DecodePayload[bootnotification.Req](call.Payload())
+//
+// DecodePayload checks the Payload against the JSON form of the message:
+// every required field, no extra field (errata v1.0, item 3.1), the JSON
+// type of each field and the rules of ocpp16types and ocpp16messages. It
+// reports each fault as a [*PayloadError] that names the ErrorCode of
+// Table 7 for it. [Payload] lists the messages that the package reads and
+// writes.
+//
 // # A Call and its response
 //
 // A [CallResult] or [CallError] answers the [Call] with the same [UniqueId]
@@ -35,8 +52,10 @@
 // Every rule that a message breaks is reported as a [*ValidationError] with
 // the element, the exact spec text of the rule and its section. It wraps
 // [ErrInvalidMessage], or [ErrUnsupportedMessageType] for a MessageTypeId
-// that is not 2, 3 or 4: section 4.1.3 says to ignore such a message. The
-// package never panics, logs or exits.
+// that is not 2, 3 or 4: section 4.1.3 says to ignore such a message. A
+// field of a Payload that breaks a rule is reported as a [*PayloadError],
+// which also wraps ErrInvalidMessage. The package never panics, logs or
+// exits.
 //
 // # Scope
 //
@@ -45,5 +64,6 @@
 // progress, apply timeouts or decide when to send a CallError: that is the
 // work of the application. The rules of the OCPP 1.6 messages (chapter 6)
 // and types (chapter 7) belong to github.com/aasanchez/ocpp16messages and
-// github.com/aasanchez/ocpp16types.
+// github.com/aasanchez/ocpp16types; this package maps their values to and
+// from JSON and reports their faults with the ErrorCode of Table 7.
 package ocpp16j

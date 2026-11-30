@@ -42,6 +42,29 @@ with the section names of Conventional Changelog. The project follows
   `AsCall`, `AsCallResult` and `AsCallError` (use a type switch). The
   JSON form of each payload comes in a later release. ([#27])
 
+### Features
+
+- `DecodePayload` and `EncodePayload` map the Payload of a Call or
+  CallResult to the message types of `ocpp16messages` v1.1.0, for the core
+  Actions that the Charge Point sends: Authorize, BootNotification,
+  DataTransfer, Heartbeat, MeterValues, StartTransaction,
+  StatusNotification and StopTransaction. `Payload` is the type constraint
+  that lists these messages. ([#29])
+- `DecodePayload` is strict: it reports a missing required field, a field
+  that the message does not define, also in a nested object (errata v1.0,
+  item 3.1), a wrong JSON type and every rule of `ocpp16types` and
+  `ocpp16messages`. An integer must be a JSON number with no fraction and
+  no exponent (errata v1.0, item 2.3). ([#29])
+- `*PayloadError` reports one fault of a Payload with its field path, the
+  exact rule, the section and the ErrorCode of Table 7 for it:
+  FormationViolation, TypeConstraintViolation,
+  OccurenceConstraintViolation or PropertyConstraintViolation. It wraps
+  `ErrInvalidMessage`. ([#29])
+- `DecodePayload` reads the unit `Celcius` of a SampledValue as `Celsius`,
+  and `EncodePayload` always writes `Celsius` (errata v1.0, item 2.1).
+  StopTransaction.req has no required reason (errata v1.0, item 2.5).
+  ([#29])
+
 ### Bug Fixes
 
 - `Parse`, `NewCall`, `NewCallResult`, `NewCallError` and `NewUniqueId`
@@ -107,3 +130,4 @@ with the section names of Conventional Changelog. The project follows
 [#26]: https://github.com/aasanchez/ocpp16j/pull/26
 [#27]: https://github.com/aasanchez/ocpp16j/pull/27
 [#28]: https://github.com/aasanchez/ocpp16j/pull/28
+[#29]: https://github.com/aasanchez/ocpp16j/pull/29
