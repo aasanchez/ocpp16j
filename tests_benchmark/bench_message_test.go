@@ -92,11 +92,11 @@ func BenchmarkNewUniqueId(b *testing.B) {
 	}
 }
 
-func BenchmarkNewErrorCode(b *testing.B) {
+func BenchmarkParseErrorCode(b *testing.B) {
 	b.ReportAllocs()
 
 	for b.Loop() {
-		_, err := ocpp16j.NewErrorCode("NotSupported")
+		_, err := ocpp16j.ParseErrorCode("NotSupported")
 		if err != nil {
 			b.Fatal(err)
 		}

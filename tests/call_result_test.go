@@ -2,154 +2,66 @@ package ocpp16j_test
 
 import (
 	"encoding/json"
-	"errors"
 	"testing"
 
 	"github.com/aasanchez/ocpp16j"
 )
 
-const expectedCallResultElements = 3
+// bootResultPayload is the Payload of the example of section 4.2.2.
+const bootResultPayload = `{"status":"Accepted",` +
+	`"currentTime":"2013-02-01T20:53:32.486Z","heartbeatInterval":300}`
 
-// --- CallResult struct ---
+// newBootResult returns the CallResult of the example of section 4.2.2.
+func newBootResult(t *testing.T) ocpp16j.CallResult {
+	t.Helper()
 
-func Test_CallResult_MessageType_ReturnsCallResult(
-	t *testing.T,
-) {
-	t.Parallel()
-
-	rawCallResult := ocpp16j.CallResult{
-		UniqueId: testUniqueId,
-		Payload:  json.RawMessage(emptyPayload),
-	}
-
-	if rawCallResult.MessageType() != ocpp16j.MessageTypeCallResult {
-		t.Fatalf(
-			errFmtIntExpGot,
-			ocpp16j.MessageTypeCallResult,
-			rawCallResult.MessageType(),
-		)
-	}
-}
-
-func Test_CallResult_MessageId_ReturnsValue(
-	t *testing.T,
-) {
-	t.Parallel()
-
-	rawCallResult := ocpp16j.CallResult{
-		UniqueId: testUniqueId,
-		Payload:  json.RawMessage(emptyPayload),
-	}
-
-	if rawCallResult.MessageId() != testUniqueIdStr {
-		t.Fatalf(
-			errFmtStrExpGot,
-			testUniqueId,
-			rawCallResult.MessageId(),
-		)
-	}
-}
-
-// --- NewCallResult ---
-
-func Test_NewCallResult_Success(t *testing.T) {
-	t.Parallel()
-
-	payload := map[string]string{"status": "Accepted"}
-
-	rawCallResult, err := ocpp16j.NewCallResult(
-		testUniqueId, payload,
+	callResult, err := ocpp16j.NewCallResult(
+		mustUniqueId(t, sampleId), json.RawMessage(bootResultPayload),
 	)
 	if err != nil {
-		t.Fatalf(errFmtNilGot, err)
+		t.Fatalf(errFmtUnexpected, err)
 	}
 
-	if rawCallResult.UniqueId != testUniqueId {
-		t.Fatalf(
-			errFmtStrExpGot,
-			testUniqueId, rawCallResult.UniqueId,
-		)
-	}
+	return callResult
+}
 
-	if rawCallResult.Payload == nil {
-		t.Fatal("expected non-nil payload")
+func TestNewCallResult_accessors(t *testing.T) {
+	t.Parallel()
+
+	callResult := newBootResult(t)
+
+	if callResult.MessageType() != ocpp16j.MessageTypeCallResult ||
+		callResult.UniqueId().Value() != sampleId ||
+		string(callResult.Payload()) != bootResultPayload {
+		t.Fatalf("unexpected CallResult: %+v", callResult)
 	}
 }
 
-func Test_NewCallResult_UnmarshalablePayload(
-	t *testing.T,
-) {
+func TestNewCallResult_marshal(t *testing.T) {
+	t.Parallel()
+
+	want := `[3,"19223201",` + bootResultPayload + `]`
+	if got := mustMarshal(t, newBootResult(t)); got != want {
+		t.Fatalf(errFmtGotWantQ, got, want)
+	}
+}
+
+func TestNewCallResult_invalidJSON(t *testing.T) {
 	t.Parallel()
 
 	_, err := ocpp16j.NewCallResult(
-		testUniqueId, make(chan int),
+		mustUniqueId(t, sampleId), json.RawMessage(`nul`),
 	)
-	if !errors.Is(err, ocpp16j.ErrPayloadDecode) {
-		t.Fatalf(
-			errFmtExpErrGot,
-			ocpp16j.ErrPayloadDecode, err,
-		)
-	}
+	checkFieldSection(t, err, "Payload", "4.1.2")
 }
 
-// --- CallResult MarshalJSON ---
-
-func Test_CallResult_MarshalJSON_ProducesValidArray(
-	t *testing.T,
-) {
+func TestCallResult_Payload_returnsCopy(t *testing.T) {
 	t.Parallel()
 
-	rawCallResult := ocpp16j.CallResult{
-		UniqueId: testUniqueId,
-		Payload:  json.RawMessage(emptyPayload),
-	}
+	callResult := newBootResult(t)
+	callResult.Payload()[firstByte] = '['
 
-	data, err := json.Marshal(rawCallResult)
-	if err != nil {
-		t.Fatalf(errFmtNilGot, err)
-	}
-
-	var elements []json.RawMessage
-
-	_ = json.Unmarshal(data, &elements)
-
-	if len(elements) != expectedCallResultElements {
-		t.Fatalf(
-			errFmtElementCount,
-			expectedCallResultElements,
-			len(elements),
-		)
-	}
-}
-
-func Test_CallResult_MarshalJSON_CorrectMessageTypeId(
-	t *testing.T,
-) {
-	t.Parallel()
-
-	rawCallResult := ocpp16j.CallResult{
-		UniqueId: testUniqueId,
-		Payload:  json.RawMessage(emptyPayload),
-	}
-
-	data, marshalErr := json.Marshal(rawCallResult)
-	if marshalErr != nil {
-		t.Fatalf(errFmtNilGot, marshalErr)
-	}
-
-	var elements []json.RawMessage
-
-	_ = json.Unmarshal(data, &elements)
-
-	var messageTypeId uint8
-
-	_ = json.Unmarshal(elements[messageTypeIdIndex], &messageTypeId)
-
-	if messageTypeId != uint8(ocpp16j.MessageTypeCallResult) {
-		t.Fatalf(
-			errFmtIntExpGot,
-			ocpp16j.MessageTypeCallResult,
-			messageTypeId,
-		)
+	if string(callResult.Payload()) != bootResultPayload {
+		t.Fatal("Payload must return a copy")
 	}
 }

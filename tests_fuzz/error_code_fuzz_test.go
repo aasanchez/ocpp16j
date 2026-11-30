@@ -32,7 +32,7 @@ func validCodes() map[string]bool {
 }
 
 // errorCodeSeeds returns the valid codes plus case variations,
-// near-misses and garbage for FuzzNewErrorCode.
+// near-misses and garbage for FuzzParseErrorCode.
 func errorCodeSeeds() []string {
 	return slices.AppendSeq([]string{
 		"notimplemented",
@@ -54,10 +54,10 @@ func errorCodeSeeds() []string {
 	}, maps.Keys(validCodes()))
 }
 
-// FuzzNewErrorCode feeds random strings to NewErrorCode
+// FuzzParseErrorCode feeds random strings to ParseErrorCode
 // and verifies: never panics, accepts only Table 7 values,
 // rejects everything else, round-trips through String().
-func FuzzNewErrorCode(f *testing.F) {
+func FuzzParseErrorCode(f *testing.F) {
 	for _, seed := range errorCodeSeeds() {
 		f.Add(seed)
 	}
@@ -65,7 +65,7 @@ func FuzzNewErrorCode(f *testing.F) {
 	valid := validCodes()
 
 	f.Fuzz(func(t *testing.T, input string) {
-		code, err := ocpp16j.NewErrorCode(input)
+		code, err := ocpp16j.ParseErrorCode(input)
 
 		if (err == nil) != valid[input] {
 			t.Fatalf(

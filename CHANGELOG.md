@@ -14,6 +14,33 @@ with the section names of Conventional Changelog. The project follows
   `ocpp16types` and `ocpp16messages`. It was `ocpp16json`. To upgrade,
   drop the `ocpp16json` import alias and write `ocpp16j.Parse` instead of
   `ocpp16json.Parse`. ([#26])
+- `Call`, `CallResult` and `CallError` are immutable: their fields are
+  unexported and read with accessors (`UniqueId()`, `Action()`,
+  `Payload()`, `ErrorCode()`, `ErrorDescription()`, `ErrorDetails()`).
+  `NewCall`, `NewCallResult` and `NewCallError` take the Payload and the
+  ErrorDetails as `json.RawMessage`, not `any`, and keep a copy. `Message`
+  has `UniqueId()` instead of `MessageId()` and only the three message
+  types implement it. ([#27])
+- `Action` is a type with the 28 Actions of OCPP 1.6 (`ActionAuthorize` to
+  `ActionUpdateFirmware`) and `IsValid`; `Call.Action()` returns it
+  (OCPP-J 1.6, Table 4). ([#27])
+- `UniqueId` is a struct with `Value()` and `String()`. `NewUniqueId`
+  accepts the empty string, because Table 3 states only a maximum, and
+  counts the 36 characters as Unicode characters, not bytes. ([#27])
+- `ErrorCode` follows the enumeration pattern of `ocpp16types`: the
+  constants are `ErrorCodeNotImplemented` to `ErrorCodeGenericError`, and
+  `ParseErrorCode` replaces `NewErrorCode` (Table 7). ([#27])
+- Errors are `*ValidationError` values with `Field`, `Value`, `Rule` (the
+  exact spec text), `Section` and `Err`, like in `ocpp16types`. They wrap
+  `ErrInvalidMessage` or `ErrUnsupportedMessageType`; the other sentinel
+  errors are removed. `Parse` and `NewCallError` report every element that
+  breaks a rule, joined with `errors.Join`. An empty Action is accepted:
+  Table 4 states no minimum. ([#27])
+- Removed, because OCPP-J does not call for them: `Registry`,
+  `PayloadDecoder`, `JSONDecoder`, `DecodedMessage`, `NewDecodedCall`,
+  `NewDecodedCallResult`, `IsCall`, `IsCallResult`, `IsCallError`,
+  `AsCall`, `AsCallResult` and `AsCallError` (use a type switch). The
+  JSON form of each payload comes in a later release. ([#27])
 
 ### Documentation
 
@@ -63,3 +90,4 @@ with the section names of Conventional Changelog. The project follows
 [#24]: https://github.com/aasanchez/ocpp16j/pull/24
 [#25]: https://github.com/aasanchez/ocpp16j/pull/25
 [#26]: https://github.com/aasanchez/ocpp16j/pull/26
+[#27]: https://github.com/aasanchez/ocpp16j/pull/27

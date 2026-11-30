@@ -20,38 +20,14 @@ const (
 	// callErrorWire is the CallError example of errata 3.7.
 	callErrorWire = `[4,"162376037","NotSupported",` +
 		`"SendLocalList.req not implemented",{}]`
-	// testAction is the Action that the registry tests register.
-	testAction = "Test"
-	// testPayload is a payload that testConstructor accepts.
-	testPayload = `{"name":"test"}`
-	// registeredActions is the number of actions in a shared registry.
-	registeredActions = 8
-	// writerEvery makes every second worker also register actions.
-	writerEvery = 2
-	// writerRemainder selects the workers that register actions.
-	writerRemainder = 0
+	// testAction is the Action of the Calls that the tests build.
+	testAction = ocpp16j.ActionHeartbeat
+	// emptyObject is the Payload and ErrorDetails of the tests.
+	emptyObject = `{}`
 )
 
-var (
-	// errNameRequired is the error of testConstructor.
-	errNameRequired = errors.New("name required")
-	// errMismatch reports a result that differs from the expected one.
-	errMismatch = errors.New("result mismatch")
-)
-
-// testInput is the payload type that testConstructor decodes.
-type testInput struct {
-	Name string `json:"name"`
-}
-
-// testConstructor accepts a testInput with a name.
-func testConstructor(input testInput) (testInput, error) {
-	if input.Name == "" {
-		return testInput{}, errNameRequired
-	}
-
-	return input, nil
-}
+// errMismatch reports a result that differs from the expected one.
+var errMismatch = errors.New("result mismatch")
 
 // TestParse_Concurrent parses the three message types from many
 // goroutines at the same time, from shared byte slices.
@@ -98,47 +74,20 @@ func TestMarshal_ConcurrentSameMessage(t *testing.T) {
 	})
 }
 
-// TestRegistry_ConcurrentRegisterAndDecode registers actions and decodes
-// payloads in the same registry from many goroutines.
-func TestRegistry_ConcurrentRegisterAndDecode(t *testing.T) {
-	t.Parallel()
-
-	registry := ocpp16j.NewRegistry()
-	decoder := ocpp16j.JSONDecoder(testConstructor)
-
-	registerErr := registry.Register(testAction, decoder)
-	if registerErr != nil {
-		t.Fatal(registerErr)
-	}
-
-	runConcurrent(t, func(worker int, iteration int) error {
-		action := fmt.Sprintf("Action%d", iteration%registeredActions)
-
-		if worker%writerEvery == writerRemainder {
-			_ = registry.Register(action, decoder)
-		}
-
-		_, err := registry.Decode(testAction, json.RawMessage(testPayload))
-		if err != nil {
-			return fmt.Errorf("decode: %w", err)
-		}
-
-		return nil
-	})
-}
-
 // TestConstructors_Concurrent builds every message type from many
 // goroutines at the same time.
 func TestConstructors_Concurrent(t *testing.T) {
 	t.Parallel()
 
+	payload := json.RawMessage(emptyObject)
+
 	runConcurrent(t, func(_ int, _ int) error {
 		uniqueId, idErr := ocpp16j.NewUniqueId("19223201")
-		errorCode, codeErr := ocpp16j.NewErrorCode("NotSupported")
-		_, callErr := ocpp16j.NewCall(uniqueId, testAction, nil)
-		_, resultErr := ocpp16j.NewCallResult(uniqueId, nil)
+		errorCode, codeErr := ocpp16j.ParseErrorCode("NotSupported")
+		_, callErr := ocpp16j.NewCall(uniqueId, testAction, payload)
+		_, resultErr := ocpp16j.NewCallResult(uniqueId, payload)
 		_, errorErr := ocpp16j.NewCallError(
-			uniqueId, errorCode, "", nil,
+			uniqueId, errorCode, "", payload,
 		)
 
 		return errors.Join(idErr, codeErr, callErr, resultErr, errorErr)

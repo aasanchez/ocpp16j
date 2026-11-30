@@ -1,61 +1,82 @@
 package ocpp16j
 
-import "encoding/json"
+import (
+	"bytes"
+	"encoding/json"
+)
 
-// Call represents a CALL message (MessageTypeId 2) as
-// defined in OCPP-J 1.6 specification section 4.2.1. A
-// Call always consists of 4 elements: MessageTypeId,
-// UniqueId, Action, and Payload. The Payload is preserved
-// as [json.RawMessage] for later decoding via [Registry].
+// Call is a CALL message (MessageTypeId 2): a request. Section 4.2.1: "A
+// Call always consists of 4 elements: The standard elements MessageTypeId
+// and UniqueId, a specific Action that is required on the other side and a
+// payload, the arguments to the Action."
+//
+//	[<MessageTypeId>, "<UniqueId>", "<Action>", {<Payload>}]
+//
+// A Call is immutable: build it with [NewCall] or [Parse], and read it with
+// its methods. The zero value is not a valid Call.
+//
+// Spec: OCPP-J 1.6, section 4.2.1, Table 4.
 type Call struct {
-	UniqueId UniqueId
-	Action   string
-	Payload  json.RawMessage
+	uniqueId UniqueId
+	action   Action
+	payload  json.RawMessage
 }
 
-// NewCall creates a CALL message (MessageTypeId 2). It
-// validates that Action is non-empty and marshals the
-// payload to [json.RawMessage]. The UniqueId must be
-// created beforehand with [NewUniqueId].
+// NewCall returns the [Call] with the given UniqueId, Action and Payload.
+// NewCall keeps a copy of payload.
+//
+// It returns a [*ValidationError] with Field "Payload" that wraps
+// [ErrInvalidMessage] if payload is not valid JSON (section 4.1.2).
+//
+// NewCall accepts any Action, also one that is not one of the 28 Actions of
+// OCPP 1.6: see [Action.IsValid].
 func NewCall(
 	uniqueId UniqueId,
-	action string,
-	payload any,
+	action Action,
+	payload json.RawMessage,
 ) (Call, error) {
-	validationErr := validateAction(action)
-	if validationErr != nil {
-		return Call{}, validationErr
-	}
-
-	rawPayload, marshalErr := marshalPayload(payload)
-	if marshalErr != nil {
-		return Call{}, marshalErr
+	payloadErr := checkJSON(fieldPayload, payload)
+	if payloadErr != nil {
+		return Call{}, payloadErr
 	}
 
 	return Call{
-		UniqueId: uniqueId,
-		Action:   action,
-		Payload:  rawPayload,
+		uniqueId: uniqueId,
+		action:   action,
+		payload:  bytes.Clone(payload),
 	}, nil
 }
 
-// MessageType returns the Call MessageTypeId (2).
+// MessageType returns [MessageTypeCall].
 func (Call) MessageType() MessageType {
 	return MessageTypeCall
 }
 
-// MessageId returns the UniqueId correlation identifier.
-func (rawCall Call) MessageId() string {
-	return rawCall.UniqueId.String()
+// UniqueId returns the message ID of the Call. A CallResult or CallError
+// that answers this Call carries the same UniqueId (section 4.1.4).
+func (c Call) UniqueId() UniqueId {
+	return c.uniqueId
 }
 
-// MarshalJSON serializes a CALL to its canonical OCPP-J array:
-// [2, "<UniqueId>", "<Action>", {<Payload>}]
-func (rawCall Call) MarshalJSON() ([]byte, error) {
-	return marshalJSONArray(
-		MessageTypeCall,
-		rawCall.UniqueId.String(),
-		rawCall.Action,
-		rawCall.Payload,
+// Action returns the Action of the Call: "the name of the remote procedure
+// or action" (Table 4).
+func (c Call) Action() Action {
+	return c.action
+}
+
+// Payload returns a copy of the Payload of the Call: "Payload is a JSON
+// object containing the arguments relevant to the Action" (Table 4).
+func (c Call) Payload() json.RawMessage {
+	return bytes.Clone(c.payload)
+}
+
+// MarshalJSON returns the Call as a JSON array:
+//
+//	[2, "<UniqueId>", "<Action>", {<Payload>}]
+func (c Call) MarshalJSON() ([]byte, error) {
+	return marshalArray(
+		MessageTypeCall, c.uniqueId.value, c.action, c.payload,
 	)
 }
+
+func (Call) message() {}

@@ -1,177 +1,110 @@
 package ocpp16j
 
-import (
-	"encoding/json"
-	"fmt"
+import "fmt"
+
+// Compile-time interface verification.
+var (
+	_ Message = (*Call)(nil)
+	_ Message = (*CallResult)(nil)
+	_ Message = (*CallError)(nil)
 )
 
-// MessageType identifies the OCPP-J message type as defined
-// in section 4.1.3, Table 2 of the OCPP-J 1.6 specification.
-// The three valid values correspond to the three message
-// structures: CALL (2), CALLRESULT (3), and CALLERROR (4).
-// A server SHALL ignore any message with a MessageTypeNumber
-// not in this list.
+// Names of the elements of a message, as section 4.2 writes them. They are
+// the Field of a [ValidationError].
+const (
+	fieldMessage          = "message"
+	fieldMessageTypeId    = "MessageTypeId"
+	fieldUniqueId         = "UniqueId"
+	fieldAction           = "Action"
+	fieldPayload          = "Payload"
+	fieldErrorCode        = "ErrorCode"
+	fieldErrorDescription = "ErrorDescription"
+	fieldErrorDetails     = "ErrorDetails"
+)
+
+// Sections of OCPP-J 1.6 that state the rules this package checks.
+const (
+	section41  = "4.1"
+	section412 = "4.1.2"
+	section413 = "4.1.3"
+	section414 = "4.1.4"
+	section421 = "4.2.1"
+	section422 = "4.2.2"
+	section423 = "4.2.3"
+)
+
+// MessageType is the message type of a message: the MessageTypeNumber of
+// Table 2, which the message structures of section 4.2 call MessageTypeId.
+// "To identify the type of message one of the following Message Type
+// Numbers MUST be used."
+//
+// Spec: OCPP-J 1.6, section 4.1.3, Table 2.
 type MessageType uint8
 
+// [MessageType] values, as defined in OCPP-J 1.6, section 4.1.3, Table 2.
+// Errata v1.0, item 3.5, replaces the Direction column of Table 2 with a
+// Description column, because the Central System is always the WebSocket
+// server.
 const (
-	// MessageTypeCall is MessageTypeId 2 — a CALL message
-	// sent as a request (spec section 4.2.1).
+	// MessageTypeCall is 2, CALL: "Request message".
 	MessageTypeCall MessageType = 2
-	// MessageTypeCallResult is MessageTypeId 3 — a
-	// CALLRESULT message sent as a successful response
-	// (spec section 4.2.2).
+	// MessageTypeCallResult is 3, CALLRESULT: "Response message".
 	MessageTypeCallResult MessageType = 3
-	// MessageTypeCallError is MessageTypeId 4 — a
-	// CALLERROR message sent when the CALL could not be
-	// handled (spec section 4.2.3).
+	// MessageTypeCallError is 4, CALLERROR: "Error response to a request
+	// message".
 	MessageTypeCallError MessageType = 4
 )
 
-const (
-	callLength             = 4
-	callResultLength       = 3
-	callErrorLength        = 5
-	callActionIndex        = 2
-	callPayloadIndex       = 3
-	callResultPayloadIndex = 2
-	callErrorDetailsIndex  = 4
-	emptyLength            = 0
-	emptyString            = ""
-	invalidTypeCode        = 0
-	errorWrapFormat        = "%w: %w"
-)
-
-// Message is the common interface for all OCPP-J message
-// types. Every [Call], [CallResult], and [CallError]
-// satisfies this interface. Use [IsCall], [IsCallResult],
-// or [IsCallError] to detect the type, then [AsCall],
-// [AsCallResult], or [AsCallError] to extract the concrete
-// struct.
-type Message interface {
-	MessageType() MessageType
-	MessageId() string
-}
-
-// IsCall reports whether the message is a CALL
-// (MessageTypeId 2). Use this after [Parse] to dispatch
-// incoming messages by type before extracting with
-// [AsCall].
-func IsCall(message Message) bool {
-	return message.MessageType() == MessageTypeCall
-}
-
-// IsCallResult reports whether the message is a
-// CALLRESULT (MessageTypeId 3). Use this after [Parse]
-// to identify successful responses before extracting
-// with [AsCallResult].
-func IsCallResult(message Message) bool {
-	return message.MessageType() == MessageTypeCallResult
-}
-
-// IsCallError reports whether the message is a CALLERROR
-// (MessageTypeId 4). Use this after [Parse] to identify
-// error responses before extracting with [AsCallError].
-func IsCallError(message Message) bool {
-	return message.MessageType() == MessageTypeCallError
-}
-
-// AsCall extracts the [Call] from a [Message]. It returns
-// an error if the message is not a Call. Typically used
-// after [IsCall] confirms the type.
-func AsCall(message Message) (Call, error) {
-	rawCall, isCall := message.(Call)
-	if !isCall {
-		return Call{}, errMessageNotCall
-	}
-
-	return rawCall, nil
-}
-
-// AsCallResult extracts the [CallResult] from a [Message].
-// It returns an error if the message is not a CallResult.
-// Typically used after [IsCallResult] confirms the type.
-func AsCallResult(
-	message Message,
-) (CallResult, error) {
-	callResult, isCallResult := message.(CallResult)
-	if !isCallResult {
-		return CallResult{}, errMessageNotCallResult
-	}
-
-	return callResult, nil
-}
-
-// AsCallError extracts the [CallError] from a [Message].
-// It returns an error if the message is not a CallError.
-// Typically used after [IsCallError] confirms the type.
-func AsCallError(
-	message Message,
-) (CallError, error) {
-	callError, isCallError := message.(CallError)
-	if !isCallError {
-		return CallError{}, errMessageNotCallError
-	}
-
-	return callError, nil
-}
-
-func validateAction(action string) error {
-	if action == emptyString {
-		return ErrInvalidAction
-	}
-
-	return nil
-}
-
-func decodeString(
-	raw json.RawMessage,
-	sentinel error,
-) (string, error) {
-	var value string
-
-	unmarshalErr := json.Unmarshal(raw, &value)
-	if unmarshalErr != nil {
-		return emptyString, fmt.Errorf(
-			errorWrapFormat, sentinel, unmarshalErr,
-		)
-	}
-
-	if value == emptyString {
-		return emptyString, sentinel
-	}
-
-	return value, nil
-}
-
-func decodeMessageType(
-	raw json.RawMessage,
-) (MessageType, error) {
-	var code uint8
-
-	unmarshalErr := json.Unmarshal(raw, &code)
-	if unmarshalErr != nil {
-		return invalidTypeCode, fmt.Errorf(
-			errorWrapFormat, ErrInvalidMessage, unmarshalErr,
-		)
-	}
-
-	messageType := MessageType(code)
-
-	switch messageType {
+// IsValid reports whether the value is one of the Message Type Numbers of
+// OCPP-J 1.6, Table 2.
+func (m MessageType) IsValid() bool {
+	switch m {
 	case MessageTypeCall, MessageTypeCallResult, MessageTypeCallError:
-		return messageType, nil
+		return true
 	default:
-		return invalidTypeCode, ErrUnsupportedMessageType
+		return false
 	}
 }
 
-func marshalJSONArray(values ...any) ([]byte, error) {
-	data, marshalErr := json.Marshal(values)
-	if marshalErr != nil {
-		return nil, fmt.Errorf(
-			errorWrapFormat, ErrInvalidMessage, marshalErr,
-		)
+// String returns the MessageType as the spec names it: "CALL", "CALLRESULT"
+// or "CALLERROR", or the number for any other value.
+func (m MessageType) String() string {
+	switch m {
+	case MessageTypeCall:
+		return "CALL"
+	case MessageTypeCallResult:
+		return "CALLRESULT"
+	case MessageTypeCallError:
+		return "CALLERROR"
+	default:
+		return fmt.Sprintf("MessageType(%d)", uint8(m))
 	}
+}
 
-	return data, nil
+// Message is one OCPP-J message: a [Call], a [CallResult] or a [CallError].
+// [Parse] returns a Message; use a type switch to get the concrete type:
+//
+//	switch message := message.(type) {
+//	case ocpp16j.Call:
+//		// a request: message.Action(), message.Payload()
+//	case ocpp16j.CallResult:
+//		// a response to the Call with the same UniqueId
+//	case ocpp16j.CallError:
+//		// an error response to the Call with the same UniqueId
+//	}
+//
+// Only the three types of this package implement Message.
+//
+// Spec: OCPP-J 1.6, section 4.2.
+type Message interface {
+	// MessageType returns the MessageTypeId of the message.
+	MessageType() MessageType
+	// UniqueId returns the message ID of the message.
+	UniqueId() UniqueId
+	// MarshalJSON returns the message as a JSON array, as section 4.2
+	// shows it.
+	MarshalJSON() ([]byte, error)
+
+	// message keeps other types from implementing Message.
+	message()
 }

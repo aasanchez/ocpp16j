@@ -2,228 +2,122 @@ package ocpp16j_test
 
 import (
 	"encoding/json"
+	"errors"
 	"testing"
 
 	"github.com/aasanchez/ocpp16j"
 )
 
 const (
-	expectedCallErrorElements = 5
-	emptyDescription          = ""
-	expectedEmptyDetails      = 0
+	// errataId is the UniqueId of the CallError example of errata 3.7.
+	errataId = "162376037"
+	// errataDescription is the errorDescription of that example.
+	errataDescription = "SendLocalList.req not implemented"
+	// errataWire is the CallError example of errata 3.7, compact.
+	errataWire = `[4,"162376037","NotSupported",` +
+		`"SendLocalList.req not implemented",{}]`
+	// twoErrors is the number of errors of a call with two wrong arguments.
+	twoErrors = 2
 )
 
-// --- CallError struct ---
+// newErrataCallError returns the CallError example of errata 3.7.
+func newErrataCallError(t *testing.T) ocpp16j.CallError {
+	t.Helper()
 
-func Test_CallError_MessageType_ReturnsCallError(
-	t *testing.T,
-) {
-	t.Parallel()
-
-	rawCallError := ocpp16j.CallError{
-		UniqueId:         testUniqueId,
-		ErrorCode:        testErrorCode,
-		ErrorDescription: testErrorDesc,
-		ErrorDetails:     map[string]any{},
-	}
-
-	if rawCallError.MessageType() != ocpp16j.MessageTypeCallError {
-		t.Fatalf(
-			errFmtIntExpGot,
-			ocpp16j.MessageTypeCallError,
-			rawCallError.MessageType(),
-		)
-	}
-}
-
-func Test_CallError_MessageId_ReturnsValue(
-	t *testing.T,
-) {
-	t.Parallel()
-
-	rawCallError := ocpp16j.CallError{
-		UniqueId:         testUniqueId,
-		ErrorCode:        testErrorCode,
-		ErrorDescription: testErrorDesc,
-		ErrorDetails:     map[string]any{},
-	}
-
-	if rawCallError.MessageId() != testUniqueIdStr {
-		t.Fatalf(
-			errFmtStrExpGot,
-			testUniqueId,
-			rawCallError.MessageId(),
-		)
-	}
-}
-
-// --- NewCallError ---
-
-func Test_NewCallError_Success(t *testing.T) {
-	t.Parallel()
-
-	rawCallError, err := ocpp16j.NewCallError(
-		testUniqueId,
-		ocpp16j.NotImplemented,
-		testErrorDesc,
-		map[string]any{},
+	callError, err := ocpp16j.NewCallError(
+		mustUniqueId(t, errataId),
+		ocpp16j.ErrorCodeNotSupported,
+		errataDescription,
+		json.RawMessage(emptyObject),
 	)
 	if err != nil {
-		t.Fatalf(errFmtNilGot, err)
+		t.Fatalf(errFmtUnexpected, err)
 	}
 
-	if rawCallError.ErrorCode != ocpp16j.NotImplemented {
-		t.Fatalf(
-			errFmtStrExpGot,
-			ocpp16j.NotImplemented,
-			rawCallError.ErrorCode,
-		)
+	return callError
+}
+
+func TestNewCallError_accessors(t *testing.T) {
+	t.Parallel()
+
+	callError := newErrataCallError(t)
+
+	if callError.MessageType() != ocpp16j.MessageTypeCallError ||
+		callError.UniqueId().Value() != errataId ||
+		callError.ErrorCode() != ocpp16j.ErrorCodeNotSupported ||
+		callError.ErrorDescription() != errataDescription ||
+		string(callError.ErrorDetails()) != emptyObject {
+		t.Fatalf("unexpected CallError: %+v", callError)
 	}
 }
 
-func Test_NewCallError_EmptyDescription(t *testing.T) {
+func TestNewCallError_marshal(t *testing.T) {
 	t.Parallel()
 
-	rawCallError, err := ocpp16j.NewCallError(
-		testUniqueId,
-		ocpp16j.GenericError,
-		emptyDescription,
-		nil,
+	if got := mustMarshal(t, newErrataCallError(t)); got != errataWire {
+		t.Fatalf(errFmtGotWantQ, got, errataWire)
+	}
+}
+
+func TestNewCallError_emptyDescription(t *testing.T) {
+	t.Parallel()
+
+	// Table 6: "otherwise a clear empty string".
+	_, err := ocpp16j.NewCallError(
+		mustUniqueId(t, errataId),
+		ocpp16j.ErrorCodeGenericError,
+		"",
+		json.RawMessage(emptyObject),
 	)
 	if err != nil {
-		t.Fatalf(errFmtNilGot, err)
-	}
-
-	if rawCallError.ErrorDescription != emptyDescription {
-		t.Fatalf(
-			"expected empty description, got %q",
-			rawCallError.ErrorDescription,
-		)
+		t.Fatalf(errFmtUnexpected, err)
 	}
 }
 
-func Test_NewCallError_NilDetails_DefaultsToEmpty(
-	t *testing.T,
-) {
+func TestNewCallError_unknownErrorCode(t *testing.T) {
 	t.Parallel()
 
-	rawCallError, err := ocpp16j.NewCallError(
-		testUniqueId,
-		ocpp16j.GenericError,
-		testErrorDesc,
-		nil,
+	_, err := ocpp16j.NewCallError(
+		mustUniqueId(t, errataId), "MadeUpError", "",
+		json.RawMessage(emptyObject),
 	)
-	if err != nil {
-		t.Fatalf(errFmtNilGot, err)
-	}
-
-	if rawCallError.ErrorDetails == nil {
-		t.Fatal("expected non-nil ErrorDetails")
-	}
-
-	if len(rawCallError.ErrorDetails) != expectedEmptyDetails {
-		t.Fatalf(
-			"expected empty ErrorDetails, got %v",
-			rawCallError.ErrorDetails,
-		)
-	}
+	checkFieldSection(t, err, fieldErrorCode, section423)
 }
 
-// --- CallError MarshalJSON ---
-
-func Test_CallError_MarshalJSON_ProducesValidArray(
-	t *testing.T,
-) {
+func TestNewCallError_invalidDetails(t *testing.T) {
 	t.Parallel()
 
-	rawCallError, _ := ocpp16j.NewCallError(
-		testUniqueId,
-		ocpp16j.GenericError,
-		testErrorDesc,
-		nil,
+	_, err := ocpp16j.NewCallError(
+		mustUniqueId(t, errataId), ocpp16j.ErrorCodeGenericError, "",
+		json.RawMessage(`{`),
+	)
+	checkFieldSection(t, err, "ErrorDetails", "4.1.2")
+}
+
+func TestNewCallError_reportsEveryError(t *testing.T) {
+	t.Parallel()
+
+	_, err := ocpp16j.NewCallError(
+		mustUniqueId(t, errataId), "MadeUpError", "", json.RawMessage(`{`),
 	)
 
-	data, err := json.Marshal(rawCallError)
-	if err != nil {
-		t.Fatalf(errFmtNilGot, err)
+	joined, isJoined := err.(interface{ Unwrap() []error })
+	if !isJoined || len(joined.Unwrap()) != twoErrors {
+		t.Fatalf("expected two joined errors, got %v", err)
 	}
 
-	var elements []json.RawMessage
-
-	_ = json.Unmarshal(data, &elements)
-
-	if len(elements) != expectedCallErrorElements {
-		t.Fatalf(
-			errFmtElementCount,
-			expectedCallErrorElements, len(elements),
-		)
+	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
+		t.Fatal("every error must wrap ErrInvalidMessage")
 	}
 }
 
-func Test_CallError_MarshalJSON_CorrectErrorCode(
-	t *testing.T,
-) {
+func TestCallError_ErrorDetails_returnsCopy(t *testing.T) {
 	t.Parallel()
 
-	rawCallError := ocpp16j.CallError{
-		UniqueId:         testUniqueId,
-		ErrorCode:        testErrorCode,
-		ErrorDescription: testErrorDesc,
-		ErrorDetails:     map[string]any{},
-	}
+	callError := newErrataCallError(t)
+	callError.ErrorDetails()[firstByte] = '['
 
-	data, marshalErr := json.Marshal(rawCallError)
-	if marshalErr != nil {
-		t.Fatalf(errFmtNilGot, marshalErr)
-	}
-
-	var elements []json.RawMessage
-
-	_ = json.Unmarshal(data, &elements)
-
-	var errorCode string
-
-	_ = json.Unmarshal(elements[errorCodeIndex], &errorCode)
-
-	if errorCode != testErrorCode.String() {
-		t.Fatalf(
-			errFmtStrExpGot,
-			testErrorCode.String(),
-			errorCode,
-		)
-	}
-}
-
-func Test_CallError_MarshalJSON_CorrectMessageTypeId(
-	t *testing.T,
-) {
-	t.Parallel()
-
-	rawCallError := ocpp16j.CallError{
-		UniqueId:         testUniqueId,
-		ErrorCode:        testErrorCode,
-		ErrorDescription: testErrorDesc,
-		ErrorDetails:     map[string]any{},
-	}
-
-	data, marshalErr := json.Marshal(rawCallError)
-	if marshalErr != nil {
-		t.Fatalf(errFmtNilGot, marshalErr)
-	}
-
-	var elements []json.RawMessage
-
-	_ = json.Unmarshal(data, &elements)
-
-	var messageTypeId uint8
-
-	_ = json.Unmarshal(elements[messageTypeIdIndex], &messageTypeId)
-
-	if messageTypeId != uint8(ocpp16j.MessageTypeCallError) {
-		t.Fatalf(
-			errFmtIntExpGot,
-			ocpp16j.MessageTypeCallError,
-			messageTypeId,
-		)
+	if string(callError.ErrorDetails()) != emptyObject {
+		t.Fatal("ErrorDetails must return a copy")
 	}
 }
