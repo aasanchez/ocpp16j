@@ -57,6 +57,15 @@
 // which also wraps ErrInvalidMessage. The package never panics, logs or
 // exits.
 //
+// # Constants of the spec
+//
+// [WebSocketSubprotocol] is the WebSocket subprotocol name "ocpp1.6"
+// (section 3.1.2, Table 1). [KeyWebSocketPingInterval] and
+// [KeyAuthorizationKey] are the configuration keys that OCPP-J 1.6 adds
+// (section 7, Table 8, errata v1.0 item 3.10). The package uses none of
+// them: they are for the code of the application that opens the WebSocket
+// and sets the configuration.
+//
 // # Scope
 //
 // The package checks only what OCPP-J 1.6 states about a single message. It
