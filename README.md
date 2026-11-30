@@ -212,9 +212,9 @@ lists every function, type and error, with runnable examples.
 | 4.2.1 Call: 4 elements, Action a string, Payload a JSON object or null (Table 4) | Checked by `Parse` and `NewCall`; `Action.IsValid` for the 28 Actions |
 | 4.2.2 CallResult: 3 elements, Payload a JSON object or null (Table 5) | Checked by `Parse` and `NewCallResult` |
 | 4.2.3 CallError: 5 elements, ErrorCode of Table 7, errorDescription a string, errorDetails a JSON object (Table 6) | Checked by `Parse` and `NewCallError` |
-| 4.2.1, 4.2.2 Payload fields, JSON types and required fields of each message, no extra fields (errata 3.1) | `DecodePayload`: the 16 Actions of the Core profile; the other Actions are planned |
+| 4.2.1, 4.2.2 Payload fields, JSON types and required fields of each message, no extra fields (errata 3.1) | `DecodePayload`: the Actions of the Core, Firmware Management and Local Auth List Management profiles; the other Actions are planned |
 | Table 7 ErrorCode of each Payload fault | `*PayloadError` |
-| Errata 2.1 (Celcius), 2.3 (interval is an integer), 2.5 (StopTransaction reason is optional) | `DecodePayload` and `EncodePayload` |
+| Errata 2.1 (Celcius), 2.2 (idTagInfo of SendLocalList), 2.3 and 2.4 (interval, retries and retryInterval are integers), 2.5 (StopTransaction reason is optional) | `DecodePayload` and `EncodePayload` |
 | 4.2.4 Payload schemas | Planned |
 
 ## Development
