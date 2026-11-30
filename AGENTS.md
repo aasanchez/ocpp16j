@@ -85,7 +85,10 @@ The `Makefile` is the same in `ocpp16types`, `ocpp16messages` and `ocpp16j`.
   OCPP-J 1.6. When the code and the spec differ, the spec wins. The spec
   source is the repository `aasanchez/ocpp.md`: the OCPP-J part at the end of
   `OCPP16.md` (with errata v1.0 as notes), the PDF in `spec.d/` and the JSON
-  schemas in `spec.d/schemas/json`.
+  schemas in `spec.d/schemas/json`. A copy of the schemas is in
+  `tests/testdata/schemas`; `tests/schema_conformance_test.go` checks every
+  payload codec against them. When the schemas change in `ocpp.md`, copy
+  them again.
 - **First-class types.** A spec concept with a rule is its own Go type with
   a validating constructor, not a bare `string` or `int`.
 - **Minimal API.** Export only what the spec needs. Weigh every new exported

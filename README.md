@@ -215,7 +215,7 @@ lists every function, type and error, with runnable examples.
 | 4.2.1, 4.2.2 Payload fields, JSON types and required fields of each message, no extra fields (errata 3.1) | `DecodePayload` and `EncodePayload`, for all 28 Actions |
 | Table 7 ErrorCode of each Payload fault | `*PayloadError` |
 | Errata 2.1 (Celcius), 2.2 (idTagInfo of SendLocalList), 2.3 and 2.4 (interval, retries and retryInterval are integers), 2.5 (StopTransaction reason is optional) | `DecodePayload` and `EncodePayload` |
-| 4.2.4 Payload schemas | Planned |
+| 4.2.4 Payload schemas (errata 3.6) | `DecodePayload` and `EncodePayload` are tested against the 56 official schemas in `tests/testdata/schemas` |
 
 ## Development
 
