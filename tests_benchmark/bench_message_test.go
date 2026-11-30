@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 // benchmarkParse measures Parse on one wire message.
@@ -18,7 +18,7 @@ func benchmarkParse(b *testing.B, wire string) {
 	data := []byte(wire)
 
 	for b.Loop() {
-		_, _ = ocpp16json.Parse(data)
+		_, _ = ocpp16j.Parse(data)
 	}
 }
 
@@ -27,7 +27,7 @@ func benchmarkMarshal(b *testing.B, wire string) {
 	b.Helper()
 	b.ReportAllocs()
 
-	message, parseErr := ocpp16json.Parse([]byte(wire))
+	message, parseErr := ocpp16j.Parse([]byte(wire))
 	if parseErr != nil {
 		b.Fatal(parseErr)
 	}
@@ -85,7 +85,7 @@ func BenchmarkNewUniqueId(b *testing.B) {
 	b.ReportAllocs()
 
 	for b.Loop() {
-		_, err := ocpp16json.NewUniqueId(sampleUniqueId)
+		_, err := ocpp16j.NewUniqueId(sampleUniqueId)
 		if err != nil {
 			b.Fatal(err)
 		}
@@ -96,7 +96,7 @@ func BenchmarkNewErrorCode(b *testing.B) {
 	b.ReportAllocs()
 
 	for b.Loop() {
-		_, err := ocpp16json.NewErrorCode("NotSupported")
+		_, err := ocpp16j.NewErrorCode("NotSupported")
 		if err != nil {
 			b.Fatal(err)
 		}

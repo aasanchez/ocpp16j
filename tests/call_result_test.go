@@ -1,11 +1,11 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"encoding/json"
 	"errors"
 	"testing"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 const expectedCallResultElements = 3
@@ -17,15 +17,15 @@ func Test_CallResult_MessageType_ReturnsCallResult(
 ) {
 	t.Parallel()
 
-	rawCallResult := ocpp16json.CallResult{
+	rawCallResult := ocpp16j.CallResult{
 		UniqueId: testUniqueId,
 		Payload:  json.RawMessage(emptyPayload),
 	}
 
-	if rawCallResult.MessageType() != ocpp16json.MessageTypeCallResult {
+	if rawCallResult.MessageType() != ocpp16j.MessageTypeCallResult {
 		t.Fatalf(
 			errFmtIntExpGot,
-			ocpp16json.MessageTypeCallResult,
+			ocpp16j.MessageTypeCallResult,
 			rawCallResult.MessageType(),
 		)
 	}
@@ -36,7 +36,7 @@ func Test_CallResult_MessageId_ReturnsValue(
 ) {
 	t.Parallel()
 
-	rawCallResult := ocpp16json.CallResult{
+	rawCallResult := ocpp16j.CallResult{
 		UniqueId: testUniqueId,
 		Payload:  json.RawMessage(emptyPayload),
 	}
@@ -57,7 +57,7 @@ func Test_NewCallResult_Success(t *testing.T) {
 
 	payload := map[string]string{"status": "Accepted"}
 
-	rawCallResult, err := ocpp16json.NewCallResult(
+	rawCallResult, err := ocpp16j.NewCallResult(
 		testUniqueId, payload,
 	)
 	if err != nil {
@@ -81,13 +81,13 @@ func Test_NewCallResult_UnmarshalablePayload(
 ) {
 	t.Parallel()
 
-	_, err := ocpp16json.NewCallResult(
+	_, err := ocpp16j.NewCallResult(
 		testUniqueId, make(chan int),
 	)
-	if !errors.Is(err, ocpp16json.ErrPayloadDecode) {
+	if !errors.Is(err, ocpp16j.ErrPayloadDecode) {
 		t.Fatalf(
 			errFmtExpErrGot,
-			ocpp16json.ErrPayloadDecode, err,
+			ocpp16j.ErrPayloadDecode, err,
 		)
 	}
 }
@@ -99,7 +99,7 @@ func Test_CallResult_MarshalJSON_ProducesValidArray(
 ) {
 	t.Parallel()
 
-	rawCallResult := ocpp16json.CallResult{
+	rawCallResult := ocpp16j.CallResult{
 		UniqueId: testUniqueId,
 		Payload:  json.RawMessage(emptyPayload),
 	}
@@ -127,7 +127,7 @@ func Test_CallResult_MarshalJSON_CorrectMessageTypeId(
 ) {
 	t.Parallel()
 
-	rawCallResult := ocpp16json.CallResult{
+	rawCallResult := ocpp16j.CallResult{
 		UniqueId: testUniqueId,
 		Payload:  json.RawMessage(emptyPayload),
 	}
@@ -145,10 +145,10 @@ func Test_CallResult_MarshalJSON_CorrectMessageTypeId(
 
 	_ = json.Unmarshal(elements[messageTypeIdIndex], &messageTypeId)
 
-	if messageTypeId != uint8(ocpp16json.MessageTypeCallResult) {
+	if messageTypeId != uint8(ocpp16j.MessageTypeCallResult) {
 		t.Fatalf(
 			errFmtIntExpGot,
-			ocpp16json.MessageTypeCallResult,
+			ocpp16j.MessageTypeCallResult,
 			messageTypeId,
 		)
 	}

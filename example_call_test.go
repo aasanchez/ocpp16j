@@ -1,20 +1,20 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"encoding/json"
 	"fmt"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 func ExampleNewCall() {
-	uniqueId, _ := ocpp16json.NewUniqueId("19223201")
+	uniqueId, _ := ocpp16j.NewUniqueId("19223201")
 
 	payload := map[string]string{
 		"idTag": "RFID-001",
 	}
 
-	rawCall, err := ocpp16json.NewCall(
+	rawCall, err := ocpp16j.NewCall(
 		uniqueId, "Authorize", payload,
 	)
 	if err != nil {

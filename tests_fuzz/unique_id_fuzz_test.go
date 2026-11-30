@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 const (
@@ -29,7 +29,7 @@ func FuzzNewUniqueId(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, input string) {
-		uniqueId, err := ocpp16json.NewUniqueId(input)
+		uniqueId, err := ocpp16j.NewUniqueId(input)
 
 		shouldBeValid := input != "" &&
 			len(input) <= maxUniqueIdLength

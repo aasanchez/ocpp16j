@@ -1,4 +1,4 @@
-package ocpp16json
+package ocpp16j
 
 // DecodedMessage represents a CALL or CALLRESULT message
 // whose Payload has been decoded into a typed value T by a

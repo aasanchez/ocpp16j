@@ -79,13 +79,13 @@ A `CallResult` does not carry the Action: the receiver knows it from the
 ### Parse an incoming message
 
 ```go
-message, err := ocpp16json.Parse(rawBytes)
+message, err := ocpp16j.Parse(rawBytes)
 if err != nil {
     // handle error
 }
 
-if ocpp16json.IsCall(message) {
-    call, _ := ocpp16json.AsCall(message)
+if ocpp16j.IsCall(message) {
+    call, _ := ocpp16j.AsCall(message)
     fmt.Println(call.Action) // "BootNotification"
 }
 ```
@@ -93,11 +93,11 @@ if ocpp16json.IsCall(message) {
 ### Build a CallError
 
 ```go
-uniqueId, _ := ocpp16json.NewUniqueId("162376037")
+uniqueId, _ := ocpp16j.NewUniqueId("162376037")
 
-callError, _ := ocpp16json.NewCallError(
+callError, _ := ocpp16j.NewCallError(
     uniqueId,
-    ocpp16json.NotSupported,
+    ocpp16j.NotSupported,
     "SendLocalList.req not implemented",
     map[string]any{},
 )
@@ -111,8 +111,8 @@ wireBytes, _ := json.Marshal(callError)
 Errors are sentinel values; check them with `errors.Is`:
 
 ```go
-_, err := ocpp16json.Parse(badBytes)
-if errors.Is(err, ocpp16json.ErrUnsupportedMessageType) {
+_, err := ocpp16j.Parse(badBytes)
+if errors.Is(err, ocpp16j.ErrUnsupportedMessageType) {
     // MessageTypeNumber is not 2, 3 or 4: section 4.1.3 says to ignore it
 }
 ```

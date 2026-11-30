@@ -1,11 +1,11 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"encoding/json"
 	"errors"
 	"testing"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 const (
@@ -38,8 +38,8 @@ func testConstructor(
 func Test_Registry_Register_Success(t *testing.T) {
 	t.Parallel()
 
-	registry := ocpp16json.NewRegistry()
-	decoder := ocpp16json.JSONDecoder(testConstructor)
+	registry := ocpp16j.NewRegistry()
+	decoder := ocpp16j.JSONDecoder(testConstructor)
 
 	err := registry.Register(testRegistryAction, decoder)
 	if err != nil {
@@ -50,18 +50,18 @@ func Test_Registry_Register_Success(t *testing.T) {
 func Test_Registry_Register_Duplicate(t *testing.T) {
 	t.Parallel()
 
-	registry := ocpp16json.NewRegistry()
-	decoder := ocpp16json.JSONDecoder(testConstructor)
+	registry := ocpp16j.NewRegistry()
+	decoder := ocpp16j.JSONDecoder(testConstructor)
 
 	_ = registry.Register(testRegistryAction, decoder)
 
 	err := registry.Register(testRegistryAction, decoder)
 	if !errors.Is(
-		err, ocpp16json.ErrActionAlreadyRegistered,
+		err, ocpp16j.ErrActionAlreadyRegistered,
 	) {
 		t.Fatalf(
 			errFmtRegExpGot,
-			ocpp16json.ErrActionAlreadyRegistered, err,
+			ocpp16j.ErrActionAlreadyRegistered, err,
 		)
 	}
 }
@@ -71,8 +71,8 @@ func Test_Registry_Register_Duplicate(t *testing.T) {
 func Test_Registry_Decode_Success(t *testing.T) {
 	t.Parallel()
 
-	registry := ocpp16json.NewRegistry()
-	decoder := ocpp16json.JSONDecoder(testConstructor)
+	registry := ocpp16j.NewRegistry()
+	decoder := ocpp16j.JSONDecoder(testConstructor)
 
 	_ = registry.Register(testRegistryAction, decoder)
 
@@ -105,15 +105,15 @@ func Test_Registry_Decode_Success(t *testing.T) {
 func Test_Registry_Decode_UnknownAction(t *testing.T) {
 	t.Parallel()
 
-	registry := ocpp16json.NewRegistry()
+	registry := ocpp16j.NewRegistry()
 
 	payload := json.RawMessage(`{}`)
 
 	_, err := registry.Decode("Unknown", payload)
-	if !errors.Is(err, ocpp16json.ErrUnknownAction) {
+	if !errors.Is(err, ocpp16j.ErrUnknownAction) {
 		t.Fatalf(
 			errFmtRegExpGot,
-			ocpp16json.ErrUnknownAction, err,
+			ocpp16j.ErrUnknownAction, err,
 		)
 	}
 }
@@ -123,14 +123,14 @@ func Test_Registry_Decode_UnknownAction(t *testing.T) {
 func Test_JSONDecoder_InvalidJSON(t *testing.T) {
 	t.Parallel()
 
-	decoder := ocpp16json.JSONDecoder(testConstructor)
+	decoder := ocpp16j.JSONDecoder(testConstructor)
 	payload := json.RawMessage(`not json`)
 
 	_, err := decoder(payload)
-	if !errors.Is(err, ocpp16json.ErrPayloadDecode) {
+	if !errors.Is(err, ocpp16j.ErrPayloadDecode) {
 		t.Fatalf(
 			errFmtRegExpGot,
-			ocpp16json.ErrPayloadDecode, err,
+			ocpp16j.ErrPayloadDecode, err,
 		)
 	}
 }
@@ -138,14 +138,14 @@ func Test_JSONDecoder_InvalidJSON(t *testing.T) {
 func Test_JSONDecoder_ConstructorError(t *testing.T) {
 	t.Parallel()
 
-	decoder := ocpp16json.JSONDecoder(testConstructor)
+	decoder := ocpp16j.JSONDecoder(testConstructor)
 	payload := json.RawMessage(`{"name": ""}`)
 
 	_, err := decoder(payload)
-	if !errors.Is(err, ocpp16json.ErrPayloadDecode) {
+	if !errors.Is(err, ocpp16j.ErrPayloadDecode) {
 		t.Fatalf(
 			errFmtRegExpGot,
-			ocpp16json.ErrPayloadDecode, err,
+			ocpp16j.ErrPayloadDecode, err,
 		)
 	}
 }

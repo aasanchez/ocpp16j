@@ -1,10 +1,10 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"encoding/json"
 	"fmt"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 	"github.com/aasanchez/ocpp16messages/bootnotification"
 )
 
@@ -21,18 +21,18 @@ func ExampleParse_bootNotificationRequest() {
 			` "chargePointModel": "SingleSocket"}]`,
 	)
 
-	message, parseErr := ocpp16json.Parse(wire)
+	message, parseErr := ocpp16j.Parse(wire)
 	if parseErr != nil {
 		fmt.Println(parseErr)
 
 		return
 	}
 
-	rawCall, _ := ocpp16json.AsCall(message)
+	rawCall, _ := ocpp16j.AsCall(message)
 
-	registry := ocpp16json.NewRegistry()
+	registry := ocpp16j.NewRegistry()
 
-	decoder := ocpp16json.JSONDecoder(
+	decoder := ocpp16j.JSONDecoder(
 		bootnotification.Req,
 	)
 	_ = registry.Register("BootNotification", decoder)
@@ -65,7 +65,7 @@ func ExampleParse_bootNotificationRequest() {
 // Central System builds a BootNotification.conf CALLRESULT
 // and serializes it back to the wire.
 func ExampleParse_bootNotificationResponse() {
-	uniqueId, _ := ocpp16json.NewUniqueId("19223201")
+	uniqueId, _ := ocpp16j.NewUniqueId("19223201")
 
 	payload := map[string]any{
 		"status":      "Accepted",
@@ -73,7 +73,7 @@ func ExampleParse_bootNotificationResponse() {
 		"interval":    heartbeatIntervalSeconds,
 	}
 
-	callResult, _ := ocpp16json.NewCallResult(
+	callResult, _ := ocpp16j.NewCallResult(
 		uniqueId, payload,
 	)
 
@@ -85,8 +85,8 @@ func ExampleParse_bootNotificationResponse() {
 	}
 
 	// Re-parse to verify round-trip correctness.
-	roundTrip, _ := ocpp16json.Parse(wireBytes)
-	fmt.Println(ocpp16json.IsCallResult(roundTrip))
+	roundTrip, _ := ocpp16j.Parse(wireBytes)
+	fmt.Println(ocpp16j.IsCallResult(roundTrip))
 	fmt.Println(roundTrip.MessageId())
 
 	// Output:
@@ -104,12 +104,12 @@ func ExampleParse_bootNotificationInvalidPayload() {
 			` "chargePointModel": "Model"}]`,
 	)
 
-	message, _ := ocpp16json.Parse(wire)
-	rawCall, _ := ocpp16json.AsCall(message)
+	message, _ := ocpp16j.Parse(wire)
+	rawCall, _ := ocpp16j.AsCall(message)
 
-	registry := ocpp16json.NewRegistry()
+	registry := ocpp16j.NewRegistry()
 
-	decoder := ocpp16json.JSONDecoder(
+	decoder := ocpp16j.JSONDecoder(
 		bootnotification.Req,
 	)
 	_ = registry.Register("BootNotification", decoder)

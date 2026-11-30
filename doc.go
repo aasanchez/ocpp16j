@@ -1,4 +1,4 @@
-// Package ocpp16json implements the OCPP-J 1.6 RPC framework.
+// Package ocpp16j implements the OCPP-J 1.6 RPC framework.
 //
 // It focuses on wire-format correctness for the three OCPP-J
 // message types defined in section 4 of the OCPP-J 1.6
@@ -43,4 +43,4 @@
 // normal JSON. A typical pattern is: validate the outgoing
 // response with ocpp16messages, then wrap it in a CallResult
 // using [NewCallResult].
-package ocpp16json
+package ocpp16j

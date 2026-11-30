@@ -1,4 +1,4 @@
-package ocpp16json
+package ocpp16j
 
 // CallError represents a CALLERROR message
 // (MessageTypeId 4) as defined in OCPP-J 1.6

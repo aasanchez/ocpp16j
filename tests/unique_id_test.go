@@ -1,11 +1,11 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"errors"
 	"strings"
 	"testing"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 const (
@@ -20,7 +20,7 @@ const (
 func Test_NewUniqueId_ValidShort(t *testing.T) {
 	t.Parallel()
 
-	uniqueId, err := ocpp16json.NewUniqueId(shortUniqueIdValue)
+	uniqueId, err := ocpp16j.NewUniqueId(shortUniqueIdValue)
 	if err != nil {
 		t.Fatalf(errFmtExpNilUniqueId, err)
 	}
@@ -36,7 +36,7 @@ func Test_NewUniqueId_ValidShort(t *testing.T) {
 func Test_NewUniqueId_ValidGUID(t *testing.T) {
 	t.Parallel()
 
-	uniqueId, err := ocpp16json.NewUniqueId(validGUID)
+	uniqueId, err := ocpp16j.NewUniqueId(validGUID)
 	if err != nil {
 		t.Fatalf(errFmtExpNilUniqueId, err)
 	}
@@ -54,7 +54,7 @@ func Test_NewUniqueId_ExactlyMaxLength(t *testing.T) {
 
 	value := strings.Repeat("x", maxUniqueIdLength)
 
-	_, err := ocpp16json.NewUniqueId(value)
+	_, err := ocpp16j.NewUniqueId(value)
 	if err != nil {
 		t.Fatalf(errFmtExpNilUniqueId, err)
 	}
@@ -63,8 +63,8 @@ func Test_NewUniqueId_ExactlyMaxLength(t *testing.T) {
 func Test_NewUniqueId_Empty(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.NewUniqueId("")
-	if !errors.Is(err, ocpp16json.ErrInvalidMessageID) {
+	_, err := ocpp16j.NewUniqueId("")
+	if !errors.Is(err, ocpp16j.ErrInvalidMessageID) {
 		t.Fatalf(errFmtExpMsgID, err)
 	}
 }
@@ -74,8 +74,8 @@ func Test_NewUniqueId_ExceedsMaxLength(t *testing.T) {
 
 	value := strings.Repeat("x", tooLongUniqueId)
 
-	_, err := ocpp16json.NewUniqueId(value)
-	if !errors.Is(err, ocpp16json.ErrInvalidMessageID) {
+	_, err := ocpp16j.NewUniqueId(value)
+	if !errors.Is(err, ocpp16j.ErrInvalidMessageID) {
 		t.Fatalf(errFmtExpMsgID, err)
 	}
 }

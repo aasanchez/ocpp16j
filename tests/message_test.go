@@ -1,31 +1,31 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"encoding/json"
 	"testing"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 // Shared test constants used across all test files in this
 // package. Defined here because message_test.go is the
 // foundational test file.
 const (
-	expectedCall         ocpp16json.MessageType = 2
-	expectedCallResult   ocpp16json.MessageType = 3
-	expectedCallError    ocpp16json.MessageType = 4
-	testUniqueIdStr                             = "19223201"
-	testUniqueId         ocpp16json.UniqueId    = testUniqueIdStr
-	testAction                                  = "Authorize"
-	testErrorCode        ocpp16json.ErrorCode   = "NotImplemented"
-	testErrorDesc                               = "Unknown action"
-	emptyPayload                                = `{}`
-	errFmtIntExpGot                             = "expected %d, got %d"
-	errFmtStrExpGot                             = "expected %q, got %q"
-	errFmtNilGot                                = "expected nil error, got %v"
-	errFmtExpErrGot                             = "expected %v, got %v"
-	errFmtElementCount                          = "expected %d elements, got %d"
-	errExpectedErrGotNil                        = "expected error, got nil"
+	expectedCall         ocpp16j.MessageType = 2
+	expectedCallResult   ocpp16j.MessageType = 3
+	expectedCallError    ocpp16j.MessageType = 4
+	testUniqueIdStr                          = "19223201"
+	testUniqueId         ocpp16j.UniqueId    = testUniqueIdStr
+	testAction                               = "Authorize"
+	testErrorCode        ocpp16j.ErrorCode   = "NotImplemented"
+	testErrorDesc                            = "Unknown action"
+	emptyPayload                             = `{}`
+	errFmtIntExpGot                          = "expected %d, got %d"
+	errFmtStrExpGot                          = "expected %q, got %q"
+	errFmtNilGot                             = "expected nil error, got %v"
+	errFmtExpErrGot                          = "expected %v, got %v"
+	errFmtElementCount                       = "expected %d elements, got %d"
+	errExpectedErrGotNil                     = "expected error, got nil"
 	// Positions of the elements in an OCPP-J message array.
 	messageTypeIdIndex = 0
 	uniqueIdIndex      = 1
@@ -37,11 +37,11 @@ const (
 func Test_Call_Equals_2(t *testing.T) {
 	t.Parallel()
 
-	if ocpp16json.MessageTypeCall != expectedCall {
+	if ocpp16j.MessageTypeCall != expectedCall {
 		t.Fatalf(
 			errFmtIntExpGot,
 			expectedCall,
-			ocpp16json.MessageTypeCall,
+			ocpp16j.MessageTypeCall,
 		)
 	}
 }
@@ -49,11 +49,11 @@ func Test_Call_Equals_2(t *testing.T) {
 func Test_CallResult_Equals_3(t *testing.T) {
 	t.Parallel()
 
-	if ocpp16json.MessageTypeCallResult != expectedCallResult {
+	if ocpp16j.MessageTypeCallResult != expectedCallResult {
 		t.Fatalf(
 			errFmtIntExpGot,
 			expectedCallResult,
-			ocpp16json.MessageTypeCallResult,
+			ocpp16j.MessageTypeCallResult,
 		)
 	}
 }
@@ -61,11 +61,11 @@ func Test_CallResult_Equals_3(t *testing.T) {
 func Test_CallError_Equals_4(t *testing.T) {
 	t.Parallel()
 
-	if ocpp16json.MessageTypeCallError != expectedCallError {
+	if ocpp16j.MessageTypeCallError != expectedCallError {
 		t.Fatalf(
 			errFmtIntExpGot,
 			expectedCallError,
-			ocpp16json.MessageTypeCallError,
+			ocpp16j.MessageTypeCallError,
 		)
 	}
 }
@@ -77,17 +77,17 @@ func Test_DecodedCall_MessageType_ReturnsCall(
 ) {
 	t.Parallel()
 
-	decodedCall, err := ocpp16json.NewDecodedCall[any](
+	decodedCall, err := ocpp16j.NewDecodedCall[any](
 		testUniqueId, testAction, nil,
 	)
 	if err != nil {
 		t.Fatalf(errFmtNilGot, err)
 	}
 
-	if decodedCall.MessageType() != ocpp16json.MessageTypeCall {
+	if decodedCall.MessageType() != ocpp16j.MessageTypeCall {
 		t.Fatalf(
 			errFmtIntExpGot,
-			ocpp16json.MessageTypeCall,
+			ocpp16j.MessageTypeCall,
 			decodedCall.MessageType(),
 		)
 	}
@@ -98,7 +98,7 @@ func Test_DecodedCall_MessageId_ReturnsValue(
 ) {
 	t.Parallel()
 
-	decodedCall, err := ocpp16json.NewDecodedCall[any](
+	decodedCall, err := ocpp16j.NewDecodedCall[any](
 		testUniqueId, testAction, nil,
 	)
 	if err != nil {
@@ -119,7 +119,7 @@ func Test_DecodedCall_EmptyAction_ReturnsError(
 ) {
 	t.Parallel()
 
-	_, err := ocpp16json.NewDecodedCall[any](
+	_, err := ocpp16j.NewDecodedCall[any](
 		testUniqueId, "", nil,
 	)
 	if err == nil {
@@ -134,17 +134,17 @@ func Test_DecodedCallResult_MessageType_ReturnsCallResult(
 ) {
 	t.Parallel()
 
-	decodedCallResult, err := ocpp16json.NewDecodedCallResult[any](
+	decodedCallResult, err := ocpp16j.NewDecodedCallResult[any](
 		testUniqueId, testAction, nil,
 	)
 	if err != nil {
 		t.Fatalf(errFmtNilGot, err)
 	}
 
-	if decodedCallResult.MessageType() != ocpp16json.MessageTypeCallResult {
+	if decodedCallResult.MessageType() != ocpp16j.MessageTypeCallResult {
 		t.Fatalf(
 			errFmtIntExpGot,
-			ocpp16json.MessageTypeCallResult,
+			ocpp16j.MessageTypeCallResult,
 			decodedCallResult.MessageType(),
 		)
 	}
@@ -155,7 +155,7 @@ func Test_DecodedCallResult_MessageId_ReturnsValue(
 ) {
 	t.Parallel()
 
-	decodedCallResult, err := ocpp16json.NewDecodedCallResult[any](
+	decodedCallResult, err := ocpp16j.NewDecodedCallResult[any](
 		testUniqueId, testAction, nil,
 	)
 	if err != nil {
@@ -176,7 +176,7 @@ func Test_DecodedCallResult_EmptyAction_ReturnsError(
 ) {
 	t.Parallel()
 
-	_, err := ocpp16json.NewDecodedCallResult[any](
+	_, err := ocpp16j.NewDecodedCallResult[any](
 		testUniqueId, "", nil,
 	)
 	if err == nil {
@@ -189,13 +189,13 @@ func Test_DecodedCallResult_EmptyAction_ReturnsError(
 func Test_IsCall_Call_ReturnsTrue(t *testing.T) {
 	t.Parallel()
 
-	rawCall := ocpp16json.Call{
+	rawCall := ocpp16j.Call{
 		UniqueId: testUniqueId,
 		Action:   testAction,
 		Payload:  json.RawMessage(emptyPayload),
 	}
 
-	if !ocpp16json.IsCall(rawCall) {
+	if !ocpp16j.IsCall(rawCall) {
 		t.Fatal("expected IsCall to return true for Call")
 	}
 }
@@ -203,14 +203,14 @@ func Test_IsCall_Call_ReturnsTrue(t *testing.T) {
 func Test_IsCall_DecodedCall_ReturnsTrue(t *testing.T) {
 	t.Parallel()
 
-	decodedCall, err := ocpp16json.NewDecodedCall[any](
+	decodedCall, err := ocpp16j.NewDecodedCall[any](
 		testUniqueId, testAction, nil,
 	)
 	if err != nil {
 		t.Fatalf(errFmtNilGot, err)
 	}
 
-	if !ocpp16json.IsCall(decodedCall) {
+	if !ocpp16j.IsCall(decodedCall) {
 		t.Fatal(
 			"expected IsCall to return true for DecodedMessage",
 		)
@@ -220,12 +220,12 @@ func Test_IsCall_DecodedCall_ReturnsTrue(t *testing.T) {
 func Test_IsCall_CallResult_ReturnsFalse(t *testing.T) {
 	t.Parallel()
 
-	rawCallResult := ocpp16json.CallResult{
+	rawCallResult := ocpp16j.CallResult{
 		UniqueId: testUniqueId,
 		Payload:  json.RawMessage(emptyPayload),
 	}
 
-	if ocpp16json.IsCall(rawCallResult) {
+	if ocpp16j.IsCall(rawCallResult) {
 		t.Fatal(
 			"expected IsCall false for CallResult",
 		)
@@ -239,12 +239,12 @@ func Test_IsCallResult_CallResult_ReturnsTrue(
 ) {
 	t.Parallel()
 
-	rawCallResult := ocpp16json.CallResult{
+	rawCallResult := ocpp16j.CallResult{
 		UniqueId: testUniqueId,
 		Payload:  json.RawMessage(emptyPayload),
 	}
 
-	if !ocpp16json.IsCallResult(rawCallResult) {
+	if !ocpp16j.IsCallResult(rawCallResult) {
 		t.Fatal(
 			"expected IsCallResult true for CallResult",
 		)
@@ -256,14 +256,14 @@ func Test_IsCallResult_DecodedCallResult_ReturnsTrue(
 ) {
 	t.Parallel()
 
-	decodedCallResult, err := ocpp16json.NewDecodedCallResult[any](
+	decodedCallResult, err := ocpp16j.NewDecodedCallResult[any](
 		testUniqueId, testAction, nil,
 	)
 	if err != nil {
 		t.Fatalf(errFmtNilGot, err)
 	}
 
-	if !ocpp16json.IsCallResult(decodedCallResult) {
+	if !ocpp16j.IsCallResult(decodedCallResult) {
 		t.Fatal(
 			"expected IsCallResult true for DecodedMessage",
 		)
@@ -273,13 +273,13 @@ func Test_IsCallResult_DecodedCallResult_ReturnsTrue(
 func Test_IsCallResult_Call_ReturnsFalse(t *testing.T) {
 	t.Parallel()
 
-	rawCall := ocpp16json.Call{
+	rawCall := ocpp16j.Call{
 		UniqueId: testUniqueId,
 		Action:   testAction,
 		Payload:  json.RawMessage(emptyPayload),
 	}
 
-	if ocpp16json.IsCallResult(rawCall) {
+	if ocpp16j.IsCallResult(rawCall) {
 		t.Fatal(
 			"expected IsCallResult false for Call",
 		)
@@ -293,14 +293,14 @@ func Test_IsCallError_CallError_ReturnsTrue(
 ) {
 	t.Parallel()
 
-	rawCallError := ocpp16json.CallError{
+	rawCallError := ocpp16j.CallError{
 		UniqueId:         testUniqueId,
 		ErrorCode:        testErrorCode,
 		ErrorDescription: testErrorDesc,
 		ErrorDetails:     map[string]any{},
 	}
 
-	if !ocpp16json.IsCallError(rawCallError) {
+	if !ocpp16j.IsCallError(rawCallError) {
 		t.Fatal(
 			"expected IsCallError true for CallError",
 		)
@@ -310,13 +310,13 @@ func Test_IsCallError_CallError_ReturnsTrue(
 func Test_IsCallError_Call_ReturnsFalse(t *testing.T) {
 	t.Parallel()
 
-	rawCall := ocpp16json.Call{
+	rawCall := ocpp16j.Call{
 		UniqueId: testUniqueId,
 		Action:   testAction,
 		Payload:  json.RawMessage(emptyPayload),
 	}
 
-	if ocpp16json.IsCallError(rawCall) {
+	if ocpp16j.IsCallError(rawCall) {
 		t.Fatal(
 			"expected IsCallError false for Call",
 		)
@@ -328,13 +328,13 @@ func Test_IsCallError_Call_ReturnsFalse(t *testing.T) {
 func Test_AsCall_Call_ReturnsValue(t *testing.T) {
 	t.Parallel()
 
-	rawCall := ocpp16json.Call{
+	rawCall := ocpp16j.Call{
 		UniqueId: testUniqueId,
 		Action:   testAction,
 		Payload:  json.RawMessage(emptyPayload),
 	}
 
-	result, err := ocpp16json.AsCall(rawCall)
+	result, err := ocpp16j.AsCall(rawCall)
 	if err != nil {
 		t.Fatalf(errFmtNilGot, err)
 	}
@@ -353,12 +353,12 @@ func Test_AsCall_CallResult_ReturnsError(
 ) {
 	t.Parallel()
 
-	rawCallResult := ocpp16json.CallResult{
+	rawCallResult := ocpp16j.CallResult{
 		UniqueId: testUniqueId,
 		Payload:  json.RawMessage(emptyPayload),
 	}
 
-	_, err := ocpp16json.AsCall(rawCallResult)
+	_, err := ocpp16j.AsCall(rawCallResult)
 	if err == nil {
 		t.Fatal(errExpectedErrGotNil)
 	}
@@ -371,12 +371,12 @@ func Test_AsCallResult_CallResult_ReturnsValue(
 ) {
 	t.Parallel()
 
-	callResult := ocpp16json.CallResult{
+	callResult := ocpp16j.CallResult{
 		UniqueId: testUniqueId,
 		Payload:  json.RawMessage(emptyPayload),
 	}
 
-	result, err := ocpp16json.AsCallResult(callResult)
+	result, err := ocpp16j.AsCallResult(callResult)
 	if err != nil {
 		t.Fatalf(errFmtNilGot, err)
 	}
@@ -393,13 +393,13 @@ func Test_AsCallResult_CallResult_ReturnsValue(
 func Test_AsCallResult_Call_ReturnsError(t *testing.T) {
 	t.Parallel()
 
-	call := ocpp16json.Call{
+	call := ocpp16j.Call{
 		UniqueId: testUniqueId,
 		Action:   testAction,
 		Payload:  json.RawMessage(emptyPayload),
 	}
 
-	_, err := ocpp16json.AsCallResult(call)
+	_, err := ocpp16j.AsCallResult(call)
 	if err == nil {
 		t.Fatal(errExpectedErrGotNil)
 	}
@@ -412,14 +412,14 @@ func Test_AsCallError_CallError_ReturnsValue(
 ) {
 	t.Parallel()
 
-	callError := ocpp16json.CallError{
+	callError := ocpp16j.CallError{
 		UniqueId:         testUniqueId,
 		ErrorCode:        testErrorCode,
 		ErrorDescription: testErrorDesc,
 		ErrorDetails:     map[string]any{},
 	}
 
-	result, err := ocpp16json.AsCallError(callError)
+	result, err := ocpp16j.AsCallError(callError)
 	if err != nil {
 		t.Fatalf(errFmtNilGot, err)
 	}
@@ -436,13 +436,13 @@ func Test_AsCallError_CallError_ReturnsValue(
 func Test_AsCallError_Call_ReturnsError(t *testing.T) {
 	t.Parallel()
 
-	call := ocpp16json.Call{
+	call := ocpp16j.Call{
 		UniqueId: testUniqueId,
 		Action:   testAction,
 		Payload:  json.RawMessage(emptyPayload),
 	}
 
-	_, err := ocpp16json.AsCallError(call)
+	_, err := ocpp16j.AsCallError(call)
 	if err == nil {
 		t.Fatal(errExpectedErrGotNil)
 	}

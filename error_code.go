@@ -1,4 +1,4 @@
-package ocpp16json
+package ocpp16j
 
 // ErrorCode represents a valid CALLERROR error code as defined
 // in OCPP-J 1.6 specification section 4.2.3, Table 7. Only the

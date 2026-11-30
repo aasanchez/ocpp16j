@@ -1,11 +1,11 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"encoding/json"
 	"errors"
 	"testing"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 const (
@@ -18,16 +18,16 @@ const (
 func Test_Call_MessageType_ReturnsCall(t *testing.T) {
 	t.Parallel()
 
-	rawCall := ocpp16json.Call{
+	rawCall := ocpp16j.Call{
 		UniqueId: testUniqueId,
 		Action:   testAction,
 		Payload:  json.RawMessage(emptyPayload),
 	}
 
-	if rawCall.MessageType() != ocpp16json.MessageTypeCall {
+	if rawCall.MessageType() != ocpp16j.MessageTypeCall {
 		t.Fatalf(
 			errFmtIntExpGot,
-			ocpp16json.MessageTypeCall,
+			ocpp16j.MessageTypeCall,
 			rawCall.MessageType(),
 		)
 	}
@@ -36,7 +36,7 @@ func Test_Call_MessageType_ReturnsCall(t *testing.T) {
 func Test_Call_MessageId_ReturnsValue(t *testing.T) {
 	t.Parallel()
 
-	rawCall := ocpp16json.Call{
+	rawCall := ocpp16j.Call{
 		UniqueId: testUniqueId,
 		Action:   testAction,
 		Payload:  json.RawMessage(emptyPayload),
@@ -58,7 +58,7 @@ func Test_NewCall_Success(t *testing.T) {
 
 	payload := map[string]string{"key": "value"}
 
-	rawCall, err := ocpp16json.NewCall(
+	rawCall, err := ocpp16j.NewCall(
 		testUniqueId, testAction, payload,
 	)
 	if err != nil {
@@ -87,13 +87,13 @@ func Test_NewCall_Success(t *testing.T) {
 func Test_NewCall_EmptyAction(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.NewCall(
+	_, err := ocpp16j.NewCall(
 		testUniqueId, "", nil,
 	)
-	if !errors.Is(err, ocpp16json.ErrInvalidAction) {
+	if !errors.Is(err, ocpp16j.ErrInvalidAction) {
 		t.Fatalf(
 			errFmtExpErrGot,
-			ocpp16json.ErrInvalidAction, err,
+			ocpp16j.ErrInvalidAction, err,
 		)
 	}
 }
@@ -101,13 +101,13 @@ func Test_NewCall_EmptyAction(t *testing.T) {
 func Test_NewCall_UnmarshalablePayload(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.NewCall(
+	_, err := ocpp16j.NewCall(
 		testUniqueId, testAction, make(chan int),
 	)
-	if !errors.Is(err, ocpp16json.ErrPayloadDecode) {
+	if !errors.Is(err, ocpp16j.ErrPayloadDecode) {
 		t.Fatalf(
 			errFmtExpErrGot,
-			ocpp16json.ErrPayloadDecode, err,
+			ocpp16j.ErrPayloadDecode, err,
 		)
 	}
 }
@@ -115,7 +115,7 @@ func Test_NewCall_UnmarshalablePayload(t *testing.T) {
 func Test_NewCall_NilPayload(t *testing.T) {
 	t.Parallel()
 
-	rawCall, err := ocpp16json.NewCall(
+	rawCall, err := ocpp16j.NewCall(
 		testUniqueId, testAction, nil,
 	)
 	if err != nil {
@@ -137,7 +137,7 @@ func Test_Call_MarshalJSON_ProducesValidArray(
 ) {
 	t.Parallel()
 
-	rawCall := ocpp16json.Call{
+	rawCall := ocpp16j.Call{
 		UniqueId: testUniqueId,
 		Action:   testAction,
 		Payload:  json.RawMessage(emptyPayload),
@@ -169,7 +169,7 @@ func Test_Call_MarshalJSON_CorrectMessageTypeId(
 ) {
 	t.Parallel()
 
-	rawCall := ocpp16json.Call{
+	rawCall := ocpp16j.Call{
 		UniqueId: testUniqueId,
 		Action:   testAction,
 		Payload:  json.RawMessage(emptyPayload),
@@ -188,10 +188,10 @@ func Test_Call_MarshalJSON_CorrectMessageTypeId(
 
 	_ = json.Unmarshal(elements[messageTypeIdIndex], &messageTypeId)
 
-	if messageTypeId != uint8(ocpp16json.MessageTypeCall) {
+	if messageTypeId != uint8(ocpp16j.MessageTypeCall) {
 		t.Fatalf(
 			errFmtIntExpGot,
-			ocpp16json.MessageTypeCall,
+			ocpp16j.MessageTypeCall,
 			messageTypeId,
 		)
 	}
@@ -202,7 +202,7 @@ func Test_Call_MarshalJSON_CorrectUniqueId(
 ) {
 	t.Parallel()
 
-	rawCall := ocpp16json.Call{
+	rawCall := ocpp16j.Call{
 		UniqueId: testUniqueId,
 		Action:   testAction,
 		Payload:  json.RawMessage(emptyPayload),

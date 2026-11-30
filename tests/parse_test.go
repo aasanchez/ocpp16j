@@ -1,10 +1,10 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"errors"
 	"testing"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 const (
@@ -24,12 +24,12 @@ const (
 func Test_Parse_ValidCall(t *testing.T) {
 	t.Parallel()
 
-	message, err := ocpp16json.Parse([]byte(validCall))
+	message, err := ocpp16j.Parse([]byte(validCall))
 	if err != nil {
 		t.Fatalf(errFmtParseNilGot, err)
 	}
 
-	if !ocpp16json.IsCall(message) {
+	if !ocpp16j.IsCall(message) {
 		t.Fatalf(
 			errFmtParseExpected,
 			"Call", message.MessageType(),
@@ -40,7 +40,7 @@ func Test_Parse_ValidCall(t *testing.T) {
 func Test_Parse_ValidCall_UniqueId(t *testing.T) {
 	t.Parallel()
 
-	message, err := ocpp16json.Parse([]byte(validCall))
+	message, err := ocpp16j.Parse([]byte(validCall))
 	if err != nil {
 		t.Fatalf(errFmtParseNilGot, err)
 	}
@@ -56,12 +56,12 @@ func Test_Parse_ValidCall_UniqueId(t *testing.T) {
 func Test_Parse_ValidCall_Action(t *testing.T) {
 	t.Parallel()
 
-	message, err := ocpp16json.Parse([]byte(validCall))
+	message, err := ocpp16j.Parse([]byte(validCall))
 	if err != nil {
 		t.Fatalf(errFmtParseNilGot, err)
 	}
 
-	rawCall, castErr := ocpp16json.AsCall(message)
+	rawCall, castErr := ocpp16j.AsCall(message)
 	if castErr != nil {
 		t.Fatalf(errFmtParseNilGot, castErr)
 	}
@@ -78,14 +78,14 @@ func Test_Parse_ValidCall_Action(t *testing.T) {
 func Test_Parse_ValidCallResult(t *testing.T) {
 	t.Parallel()
 
-	message, err := ocpp16json.Parse(
+	message, err := ocpp16j.Parse(
 		[]byte(validCallResult),
 	)
 	if err != nil {
 		t.Fatalf(errFmtParseNilGot, err)
 	}
 
-	if !ocpp16json.IsCallResult(message) {
+	if !ocpp16j.IsCallResult(message) {
 		t.Fatalf(
 			errFmtParseExpected,
 			"CallResult", message.MessageType(),
@@ -96,14 +96,14 @@ func Test_Parse_ValidCallResult(t *testing.T) {
 func Test_Parse_ValidCallError(t *testing.T) {
 	t.Parallel()
 
-	message, err := ocpp16json.Parse(
+	message, err := ocpp16j.Parse(
 		[]byte(validCallError),
 	)
 	if err != nil {
 		t.Fatalf(errFmtParseNilGot, err)
 	}
 
-	if !ocpp16json.IsCallError(message) {
+	if !ocpp16j.IsCallError(message) {
 		t.Fatalf(
 			errFmtParseExpected,
 			"CallError", message.MessageType(),
@@ -116,11 +116,11 @@ func Test_Parse_ValidCallError(t *testing.T) {
 func Test_Parse_InvalidJSON(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse([]byte(`not json`))
-	if !errors.Is(err, ocpp16json.ErrInvalidMessage) {
+	_, err := ocpp16j.Parse([]byte(`not json`))
+	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrInvalidMessage, err,
+			ocpp16j.ErrInvalidMessage, err,
 		)
 	}
 }
@@ -128,11 +128,11 @@ func Test_Parse_InvalidJSON(t *testing.T) {
 func Test_Parse_EmptyArray(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse([]byte(`[]`))
-	if !errors.Is(err, ocpp16json.ErrInvalidMessage) {
+	_, err := ocpp16j.Parse([]byte(`[]`))
+	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrInvalidMessage, err,
+			ocpp16j.ErrInvalidMessage, err,
 		)
 	}
 }
@@ -140,11 +140,11 @@ func Test_Parse_EmptyArray(t *testing.T) {
 func Test_Parse_NotAnArray(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse([]byte(`{"type": 2}`))
-	if !errors.Is(err, ocpp16json.ErrInvalidMessage) {
+	_, err := ocpp16j.Parse([]byte(`{"type": 2}`))
+	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrInvalidMessage, err,
+			ocpp16j.ErrInvalidMessage, err,
 		)
 	}
 }
@@ -154,15 +154,15 @@ func Test_Parse_NotAnArray(t *testing.T) {
 func Test_Parse_UnknownMessageType(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse(
+	_, err := ocpp16j.Parse(
 		[]byte(`[9, "123", "Foo", {}]`),
 	)
 	if !errors.Is(
-		err, ocpp16json.ErrUnsupportedMessageType,
+		err, ocpp16j.ErrUnsupportedMessageType,
 	) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrUnsupportedMessageType, err,
+			ocpp16j.ErrUnsupportedMessageType, err,
 		)
 	}
 }
@@ -170,13 +170,13 @@ func Test_Parse_UnknownMessageType(t *testing.T) {
 func Test_Parse_StringMessageType(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse(
+	_, err := ocpp16j.Parse(
 		[]byte(`["two", "123", "Foo", {}]`),
 	)
-	if !errors.Is(err, ocpp16json.ErrInvalidMessage) {
+	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrInvalidMessage, err,
+			ocpp16j.ErrInvalidMessage, err,
 		)
 	}
 }
@@ -186,13 +186,13 @@ func Test_Parse_StringMessageType(t *testing.T) {
 func Test_Parse_Call_TooFewElements(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse(
+	_, err := ocpp16j.Parse(
 		[]byte(`[2, "123", "Foo"]`),
 	)
-	if !errors.Is(err, ocpp16json.ErrInvalidMessage) {
+	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrInvalidMessage, err,
+			ocpp16j.ErrInvalidMessage, err,
 		)
 	}
 }
@@ -200,13 +200,13 @@ func Test_Parse_Call_TooFewElements(t *testing.T) {
 func Test_Parse_Call_TooManyElements(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse(
+	_, err := ocpp16j.Parse(
 		[]byte(`[2, "123", "Foo", {}, "extra"]`),
 	)
-	if !errors.Is(err, ocpp16json.ErrInvalidMessage) {
+	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrInvalidMessage, err,
+			ocpp16j.ErrInvalidMessage, err,
 		)
 	}
 }
@@ -216,13 +216,13 @@ func Test_Parse_Call_TooManyElements(t *testing.T) {
 func Test_Parse_Call_EmptyUniqueId(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse(
+	_, err := ocpp16j.Parse(
 		[]byte(`[2, "", "Foo", {}]`),
 	)
-	if !errors.Is(err, ocpp16json.ErrInvalidMessageID) {
+	if !errors.Is(err, ocpp16j.ErrInvalidMessageID) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrInvalidMessageID, err,
+			ocpp16j.ErrInvalidMessageID, err,
 		)
 	}
 }
@@ -233,11 +233,11 @@ func Test_Parse_Call_UniqueIdTooLong(t *testing.T) {
 	longId := `"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"`
 	input := `[2, ` + longId + `, "Foo", {}]`
 
-	_, err := ocpp16json.Parse([]byte(input))
-	if !errors.Is(err, ocpp16json.ErrInvalidMessageID) {
+	_, err := ocpp16j.Parse([]byte(input))
+	if !errors.Is(err, ocpp16j.ErrInvalidMessageID) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrInvalidMessageID, err,
+			ocpp16j.ErrInvalidMessageID, err,
 		)
 	}
 }
@@ -245,13 +245,13 @@ func Test_Parse_Call_UniqueIdTooLong(t *testing.T) {
 func Test_Parse_Call_UniqueIdNotString(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse(
+	_, err := ocpp16j.Parse(
 		[]byte(`[2, 123, "Foo", {}]`),
 	)
-	if !errors.Is(err, ocpp16json.ErrInvalidMessageID) {
+	if !errors.Is(err, ocpp16j.ErrInvalidMessageID) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrInvalidMessageID, err,
+			ocpp16j.ErrInvalidMessageID, err,
 		)
 	}
 }
@@ -261,13 +261,13 @@ func Test_Parse_Call_UniqueIdNotString(t *testing.T) {
 func Test_Parse_Call_EmptyAction(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse(
+	_, err := ocpp16j.Parse(
 		[]byte(`[2, "123", "", {}]`),
 	)
-	if !errors.Is(err, ocpp16json.ErrInvalidAction) {
+	if !errors.Is(err, ocpp16j.ErrInvalidAction) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrInvalidAction, err,
+			ocpp16j.ErrInvalidAction, err,
 		)
 	}
 }
@@ -275,13 +275,13 @@ func Test_Parse_Call_EmptyAction(t *testing.T) {
 func Test_Parse_Call_ActionNotString(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse(
+	_, err := ocpp16j.Parse(
 		[]byte(`[2, "123", 42, {}]`),
 	)
-	if !errors.Is(err, ocpp16json.ErrInvalidAction) {
+	if !errors.Is(err, ocpp16j.ErrInvalidAction) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrInvalidAction, err,
+			ocpp16j.ErrInvalidAction, err,
 		)
 	}
 }
@@ -291,14 +291,14 @@ func Test_Parse_Call_ActionNotString(t *testing.T) {
 func Test_Parse_Call_NullPayload(t *testing.T) {
 	t.Parallel()
 
-	message, err := ocpp16json.Parse(
+	message, err := ocpp16j.Parse(
 		[]byte(`[2, "123", "Foo", null]`),
 	)
 	if err != nil {
 		t.Fatalf(errFmtParseNilGot, err)
 	}
 
-	if !ocpp16json.IsCall(message) {
+	if !ocpp16j.IsCall(message) {
 		t.Fatal("expected Call message")
 	}
 }
@@ -306,14 +306,14 @@ func Test_Parse_Call_NullPayload(t *testing.T) {
 func Test_Parse_Call_EmptyObjectPayload(t *testing.T) {
 	t.Parallel()
 
-	message, err := ocpp16json.Parse(
+	message, err := ocpp16j.Parse(
 		[]byte(`[2, "123", "Foo", {}]`),
 	)
 	if err != nil {
 		t.Fatalf(errFmtParseNilGot, err)
 	}
 
-	if !ocpp16json.IsCall(message) {
+	if !ocpp16j.IsCall(message) {
 		t.Fatal("expected Call message")
 	}
 }
@@ -323,11 +323,11 @@ func Test_Parse_Call_EmptyObjectPayload(t *testing.T) {
 func Test_Parse_CallResult_TooFewElements(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse([]byte(`[3, "123"]`))
-	if !errors.Is(err, ocpp16json.ErrInvalidMessage) {
+	_, err := ocpp16j.Parse([]byte(`[3, "123"]`))
+	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrInvalidMessage, err,
+			ocpp16j.ErrInvalidMessage, err,
 		)
 	}
 }
@@ -337,13 +337,13 @@ func Test_Parse_CallResult_TooFewElements(t *testing.T) {
 func Test_Parse_CallResult_EmptyUniqueId(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse(
+	_, err := ocpp16j.Parse(
 		[]byte(`[3, "", {}]`),
 	)
-	if !errors.Is(err, ocpp16json.ErrInvalidMessageID) {
+	if !errors.Is(err, ocpp16j.ErrInvalidMessageID) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrInvalidMessageID, err,
+			ocpp16j.ErrInvalidMessageID, err,
 		)
 	}
 }
@@ -353,13 +353,13 @@ func Test_Parse_CallResult_EmptyUniqueId(t *testing.T) {
 func Test_Parse_CallError_TooFewElements(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse(
+	_, err := ocpp16j.Parse(
 		[]byte(`[4, "123", "NotImplemented", "desc"]`),
 	)
-	if !errors.Is(err, ocpp16json.ErrInvalidMessage) {
+	if !errors.Is(err, ocpp16j.ErrInvalidMessage) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrInvalidMessage, err,
+			ocpp16j.ErrInvalidMessage, err,
 		)
 	}
 }
@@ -369,15 +369,15 @@ func Test_Parse_CallError_TooFewElements(t *testing.T) {
 func Test_Parse_CallError_InvalidErrorCode(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse(
+	_, err := ocpp16j.Parse(
 		[]byte(
 			`[4, "123", "MadeUp", "desc", {}]`,
 		),
 	)
-	if !errors.Is(err, ocpp16json.ErrErrorCodeRequired) {
+	if !errors.Is(err, ocpp16j.ErrErrorCodeRequired) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrErrorCodeRequired, err,
+			ocpp16j.ErrErrorCodeRequired, err,
 		)
 	}
 }
@@ -385,13 +385,13 @@ func Test_Parse_CallError_InvalidErrorCode(t *testing.T) {
 func Test_Parse_CallError_EmptyErrorCode(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse(
+	_, err := ocpp16j.Parse(
 		[]byte(`[4, "123", "", "desc", {}]`),
 	)
-	if !errors.Is(err, ocpp16json.ErrErrorCodeRequired) {
+	if !errors.Is(err, ocpp16j.ErrErrorCodeRequired) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrErrorCodeRequired, err,
+			ocpp16j.ErrErrorCodeRequired, err,
 		)
 	}
 }
@@ -403,7 +403,7 @@ func Test_Parse_CallError_EmptyDescription_Valid(
 ) {
 	t.Parallel()
 
-	message, err := ocpp16json.Parse(
+	message, err := ocpp16j.Parse(
 		[]byte(
 			`[4, "123", "GenericError", "", {}]`,
 		),
@@ -412,7 +412,7 @@ func Test_Parse_CallError_EmptyDescription_Valid(
 		t.Fatalf(errFmtParseNilGot, err)
 	}
 
-	if !ocpp16json.IsCallError(message) {
+	if !ocpp16j.IsCallError(message) {
 		t.Fatal("expected CallError message")
 	}
 }
@@ -422,17 +422,17 @@ func Test_Parse_CallError_DescriptionNotString(
 ) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse(
+	_, err := ocpp16j.Parse(
 		[]byte(
 			`[4, "123", "GenericError", 42, {}]`,
 		),
 	)
 	if !errors.Is(
-		err, ocpp16json.ErrErrorDescriptionAbsent,
+		err, ocpp16j.ErrErrorDescriptionAbsent,
 	) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrErrorDescriptionAbsent, err,
+			ocpp16j.ErrErrorDescriptionAbsent, err,
 		)
 	}
 }
@@ -442,17 +442,17 @@ func Test_Parse_CallError_DescriptionNotString(
 func Test_Parse_CallError_DetailsNotObject(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse(
+	_, err := ocpp16j.Parse(
 		[]byte(
 			`[4, "123", "GenericError", "desc", "bad"]`,
 		),
 	)
 	if !errors.Is(
-		err, ocpp16json.ErrErrorDetailsInvalid,
+		err, ocpp16j.ErrErrorDetailsInvalid,
 	) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrErrorDetailsInvalid, err,
+			ocpp16j.ErrErrorDetailsInvalid, err,
 		)
 	}
 }
@@ -462,15 +462,15 @@ func Test_Parse_CallError_DetailsNotObject(t *testing.T) {
 func Test_Parse_CallError_EmptyUniqueId(t *testing.T) {
 	t.Parallel()
 
-	_, err := ocpp16json.Parse(
+	_, err := ocpp16j.Parse(
 		[]byte(
 			`[4, "", "GenericError", "desc", {}]`,
 		),
 	)
-	if !errors.Is(err, ocpp16json.ErrInvalidMessageID) {
+	if !errors.Is(err, ocpp16j.ErrInvalidMessageID) {
 		t.Fatalf(
 			errFmtParseExpGot,
-			ocpp16json.ErrInvalidMessageID, err,
+			ocpp16j.ErrInvalidMessageID, err,
 		)
 	}
 }

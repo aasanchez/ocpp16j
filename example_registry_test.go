@@ -1,10 +1,10 @@
-package ocpp16json_test
+package ocpp16j_test
 
 import (
 	"errors"
 	"fmt"
 
-	ocpp16json "github.com/aasanchez/ocpp16j"
+	"github.com/aasanchez/ocpp16j"
 )
 
 // authReqInput mirrors an authorize request input.
@@ -32,9 +32,9 @@ func authReqConstructor(
 
 func ExampleRegistry() {
 	// 1. Create a registry and register a decoder.
-	registry := ocpp16json.NewRegistry()
+	registry := ocpp16j.NewRegistry()
 
-	decoder := ocpp16json.JSONDecoder(
+	decoder := ocpp16j.JSONDecoder(
 		authReqConstructor,
 	)
 
@@ -53,7 +53,7 @@ func ExampleRegistry() {
 			` {"idTag": "RFID-001"}]`,
 	)
 
-	message, parseErr := ocpp16json.Parse(data)
+	message, parseErr := ocpp16j.Parse(data)
 	if parseErr != nil {
 		fmt.Println(errPrefix, parseErr)
 
@@ -61,7 +61,7 @@ func ExampleRegistry() {
 	}
 
 	// 3. Extract the Call and decode its payload.
-	rawCall, castErr := ocpp16json.AsCall(message)
+	rawCall, castErr := ocpp16j.AsCall(message)
 	if castErr != nil {
 		fmt.Println(errPrefix, castErr)
 
