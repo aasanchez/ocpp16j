@@ -3,11 +3,18 @@ updates:
   - package-ecosystem: "gomod"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "cron"
+      cronjob: "0 12 * * 1"
     open-pull-requests-limit: 10
+    assignees:
+      - "aasanchez"
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "cron"
+      cronjob: "0 12 * * 1"
     open-pull-requests-limit: 10
+    assignees:
+      - "aasanchez"
+
