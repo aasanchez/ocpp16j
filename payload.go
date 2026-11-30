@@ -5,12 +5,15 @@ import (
 
 	"github.com/aasanchez/ocpp16messages/authorize"
 	"github.com/aasanchez/ocpp16messages/bootnotification"
+	"github.com/aasanchez/ocpp16messages/cancelreservation"
 	"github.com/aasanchez/ocpp16messages/changeavailability"
 	"github.com/aasanchez/ocpp16messages/changeconfiguration"
 	"github.com/aasanchez/ocpp16messages/clearcache"
+	"github.com/aasanchez/ocpp16messages/clearchargingprofile"
 	"github.com/aasanchez/ocpp16messages/datatransfer"
 	"github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
 	"github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
+	"github.com/aasanchez/ocpp16messages/getcompositeschedule"
 	"github.com/aasanchez/ocpp16messages/getconfiguration"
 	"github.com/aasanchez/ocpp16messages/getdiagnostics"
 	"github.com/aasanchez/ocpp16messages/getlocallistversion"
@@ -18,11 +21,14 @@ import (
 	"github.com/aasanchez/ocpp16messages/metervalues"
 	"github.com/aasanchez/ocpp16messages/remotestarttransaction"
 	"github.com/aasanchez/ocpp16messages/remotestoptransaction"
+	"github.com/aasanchez/ocpp16messages/reservenow"
 	"github.com/aasanchez/ocpp16messages/reset"
 	"github.com/aasanchez/ocpp16messages/sendlocallist"
+	"github.com/aasanchez/ocpp16messages/setchargingprofile"
 	"github.com/aasanchez/ocpp16messages/starttransaction"
 	"github.com/aasanchez/ocpp16messages/statusnotification"
 	"github.com/aasanchez/ocpp16messages/stoptransaction"
+	"github.com/aasanchez/ocpp16messages/triggermessage"
 	"github.com/aasanchez/ocpp16messages/unlockconnector"
 	"github.com/aasanchez/ocpp16messages/updatefirmware"
 )
@@ -39,18 +45,24 @@ type Payload interface {
 		authorize.Conf |
 		bootnotification.Req |
 		bootnotification.Conf |
+		cancelreservation.Req |
+		cancelreservation.Conf |
 		changeavailability.Req |
 		changeavailability.Conf |
 		changeconfiguration.Req |
 		changeconfiguration.Conf |
 		clearcache.Req |
 		clearcache.Conf |
+		clearchargingprofile.Req |
+		clearchargingprofile.Conf |
 		datatransfer.Req |
 		datatransfer.Conf |
 		diagnosticsstatusnotification.Req |
 		diagnosticsstatusnotification.Conf |
 		firmwarestatusnotification.Req |
 		firmwarestatusnotification.Conf |
+		getcompositeschedule.Req |
+		getcompositeschedule.Conf |
 		getconfiguration.Req |
 		getconfiguration.Conf |
 		getdiagnostics.Req |
@@ -65,16 +77,22 @@ type Payload interface {
 		remotestarttransaction.Conf |
 		remotestoptransaction.Req |
 		remotestoptransaction.Conf |
+		reservenow.Req |
+		reservenow.Conf |
 		reset.Req |
 		reset.Conf |
 		sendlocallist.Req |
 		sendlocallist.Conf |
+		setchargingprofile.Req |
+		setchargingprofile.Conf |
 		starttransaction.Req |
 		starttransaction.Conf |
 		statusnotification.Req |
 		statusnotification.Conf |
 		stoptransaction.Req |
 		stoptransaction.Conf |
+		triggermessage.Req |
+		triggermessage.Conf |
 		unlockconnector.Req |
 		unlockconnector.Conf |
 		updatefirmware.Req |
@@ -153,12 +171,15 @@ func decodeTarget(target any, payload json.RawMessage) error {
 	for _, decode := range []decoderFunc{
 		decodeAuthorize,
 		decodeBootNotification,
+		decodeCancelReservation,
 		decodeChangeAvailability,
 		decodeChangeConfiguration,
 		decodeClearCache,
+		decodeClearChargingProfile,
 		decodeDataTransfer,
 		decodeDiagnosticsStatusNotification,
 		decodeFirmwareStatusNotification,
+		decodeGetCompositeSchedule,
 		decodeGetConfiguration,
 		decodeGetDiagnostics,
 		decodeGetLocalListVersion,
@@ -166,11 +187,14 @@ func decodeTarget(target any, payload json.RawMessage) error {
 		decodeMeterValues,
 		decodeRemoteStartTransaction,
 		decodeRemoteStopTransaction,
+		decodeReserveNow,
 		decodeReset,
 		decodeSendLocalList,
+		decodeSetChargingProfile,
 		decodeStartTransaction,
 		decodeStatusNotification,
 		decodeStopTransaction,
+		decodeTriggerMessage,
 		decodeUnlockConnector,
 		decodeUpdateFirmware,
 	} {
@@ -187,12 +211,15 @@ func encodeValue(value any) (json.RawMessage, error) {
 	for _, encode := range []encoderFunc{
 		encodeAuthorize,
 		encodeBootNotification,
+		encodeCancelReservation,
 		encodeChangeAvailability,
 		encodeChangeConfiguration,
 		encodeClearCache,
+		encodeClearChargingProfile,
 		encodeDataTransfer,
 		encodeDiagnosticsStatusNotification,
 		encodeFirmwareStatusNotification,
+		encodeGetCompositeSchedule,
 		encodeGetConfiguration,
 		encodeGetDiagnostics,
 		encodeGetLocalListVersion,
@@ -200,11 +227,14 @@ func encodeValue(value any) (json.RawMessage, error) {
 		encodeMeterValues,
 		encodeRemoteStartTransaction,
 		encodeRemoteStopTransaction,
+		encodeReserveNow,
 		encodeReset,
 		encodeSendLocalList,
+		encodeSetChargingProfile,
 		encodeStartTransaction,
 		encodeStatusNotification,
 		encodeStopTransaction,
+		encodeTriggerMessage,
 		encodeUnlockConnector,
 		encodeUpdateFirmware,
 	} {

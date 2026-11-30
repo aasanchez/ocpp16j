@@ -81,6 +81,11 @@ with the section names of Conventional Changelog. The project follows
   item 2.4), and expiryDate and parentIdTag belong inside idTagInfo
   (errata v1.0, item 2.2). ([#31])
 
+- `DecodePayload` and `EncodePayload` also cover the Reservation, Smart
+  Charging and Remote Trigger Actions: ReserveNow, CancelReservation,
+  SetChargingProfile, ClearChargingProfile, GetCompositeSchedule and
+  TriggerMessage. They now cover all 28 Actions of OCPP 1.6. ([#32])
+
 ### Bug Fixes
 
 - `Parse`, `NewCall`, `NewCallResult`, `NewCallError` and `NewUniqueId`
@@ -149,3 +154,4 @@ with the section names of Conventional Changelog. The project follows
 [#29]: https://github.com/aasanchez/ocpp16j/pull/29
 [#30]: https://github.com/aasanchez/ocpp16j/pull/30
 [#31]: https://github.com/aasanchez/ocpp16j/pull/31
+[#32]: https://github.com/aasanchez/ocpp16j/pull/32
