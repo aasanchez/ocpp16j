@@ -185,7 +185,23 @@ func encodeKeyValues(values []types.KeyValue) []keyValueJSON {
 func encodeChargingProfile(
 	profile types.ChargingProfile,
 ) chargingProfileJSON {
-	schedule := profile.ChargingSchedule()
+	return chargingProfileJSON{
+		ChargingProfileId:      profile.ChargingProfileId().Value(),
+		TransactionId:          optionalInteger(profile.TransactionId()),
+		StackLevel:             profile.StackLevel().Value(),
+		ChargingProfilePurpose: string(profile.ChargingProfilePurpose()),
+		ChargingProfileKind:    string(profile.ChargingProfileKind()),
+		RecurrencyKind:         optionalEnum(profile.RecurrencyKind()),
+		ValidFrom:              optionalString(profile.ValidFrom()),
+		ValidTo:                optionalString(profile.ValidTo()),
+		ChargingSchedule: encodeChargingSchedule(
+			profile.ChargingSchedule(),
+		),
+	}
+}
+
+// encodeChargingSchedule returns the JSON form of schedule.
+func encodeChargingSchedule(schedule types.ChargingSchedule) scheduleJSON {
 	periods := schedule.ChargingSchedulePeriod()
 	periodsJSON := make([]periodJSON, len(periods))
 
@@ -204,21 +220,11 @@ func encodeChargingProfile(
 		minChargingRate = &number
 	}
 
-	return chargingProfileJSON{
-		ChargingProfileId:      profile.ChargingProfileId().Value(),
-		TransactionId:          optionalInteger(profile.TransactionId()),
-		StackLevel:             profile.StackLevel().Value(),
-		ChargingProfilePurpose: string(profile.ChargingProfilePurpose()),
-		ChargingProfileKind:    string(profile.ChargingProfileKind()),
-		RecurrencyKind:         optionalEnum(profile.RecurrencyKind()),
-		ValidFrom:              optionalString(profile.ValidFrom()),
-		ValidTo:                optionalString(profile.ValidTo()),
-		ChargingSchedule: scheduleJSON{
-			Duration:               optionalInteger(schedule.Duration()),
-			StartSchedule:          optionalString(schedule.StartSchedule()),
-			ChargingRateUnit:       string(schedule.ChargingRateUnit()),
-			ChargingSchedulePeriod: periodsJSON,
-			MinChargingRate:        minChargingRate,
-		},
+	return scheduleJSON{
+		Duration:               optionalInteger(schedule.Duration()),
+		StartSchedule:          optionalString(schedule.StartSchedule()),
+		ChargingRateUnit:       string(schedule.ChargingRateUnit()),
+		ChargingSchedulePeriod: periodsJSON,
+		MinChargingRate:        minChargingRate,
 	}
 }
