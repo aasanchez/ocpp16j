@@ -46,8 +46,9 @@ libraries and the spec disagree, the spec wins: open an issue.
 - **Zero Panics** - All errors returned, never panicked
 - **Transport agnostic** - no WebSocket, no connection state, no workflow
 
-The library is being aligned with ocpp16messages v1.1.0 and the full OCPP-J
-spec; [CHANGELOG.md](CHANGELOG.md) lists each step under Unreleased.
+**Status:** Stable - v1.0.0. It covers OCPP-J 1.6 with errata v1.0 and the
+Payload of all 28 Actions, built on `ocpp16messages` v1.1.0 and
+`ocpp16types` v1.0.1. [CHANGELOG.md](CHANGELOG.md) lists each change.
 
 ## Requirements
 
@@ -62,10 +63,9 @@ go get github.com/aasanchez/ocpp16j
 
 ## Versioning
 
-The exported API follows [Semantic Versioning](https://semver.org/). The
-module is below v1, so a minor release can break the API;
-[CHANGELOG.md](CHANGELOG.md) says how to upgrade. The module path has no
-major-version suffix.
+The exported API follows [Semantic Versioning](https://semver.org/).
+v1.0.0 is the first stable release. The module path has no major-version
+suffix. [CHANGELOG.md](CHANGELOG.md) lists each change and how to upgrade.
 
 ## Usage
 

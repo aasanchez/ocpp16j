@@ -8,6 +8,13 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-30
+
+The first stable release. It follows OCPP-J 1.6 with errata v1.0, and
+encodes and decodes the Payload of all 28 Actions with `ocpp16messages`
+v1.1.0 and `ocpp16types` v1.0.1. It breaks the v0.2.0 API; each entry
+below says how to upgrade.
+
 ### ⚠ BREAKING CHANGES
 
 - The package name is `ocpp16j`, the last element of the module path, as in
@@ -161,7 +168,8 @@ with the section names of Conventional Changelog. The project follows
 
 - First release.
 
-[Unreleased]: https://github.com/aasanchez/ocpp16j/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/aasanchez/ocpp16j/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/aasanchez/ocpp16j/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/aasanchez/ocpp16j/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/aasanchez/ocpp16j/compare/v0.0.1...v0.1.0
 [0.0.1]: https://github.com/aasanchez/ocpp16j/releases/tag/v0.0.1
