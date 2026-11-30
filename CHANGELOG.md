@@ -42,6 +42,21 @@ with the section names of Conventional Changelog. The project follows
   `AsCall`, `AsCallResult` and `AsCallError` (use a type switch). The
   JSON form of each payload comes in a later release. ([#27])
 
+### Bug Fixes
+
+- `Parse`, `NewCall`, `NewCallResult`, `NewCallError` and `NewUniqueId`
+  reject text that is not valid UTF-8 (OCPP-J 1.6, section 4.1.2). Before,
+  `Parse` accepted it, and `json.Marshal` replaced each invalid byte with
+  U+FFFD without an error. ([#28])
+- The Payload of a Call or CallResult must be a JSON object or `null`
+  (Tables 4 and 5); an array, string, number or boolean is an error.
+  ([#28])
+- The errorDetails of a CallError must be a JSON object (Table 6): "If
+  there are no error details you MUST fill in an empty object {}." `null`
+  is an error. ([#28])
+- `Parse` reports a wrong UniqueId and a wrong Payload of a CallResult
+  together, like for the other message types. ([#28])
+
 ### Documentation
 
 - `README.md`, `AGENTS.md` and `CONTRIBUTING.md` follow the same structure
@@ -91,3 +106,4 @@ with the section names of Conventional Changelog. The project follows
 [#25]: https://github.com/aasanchez/ocpp16j/pull/25
 [#26]: https://github.com/aasanchez/ocpp16j/pull/26
 [#27]: https://github.com/aasanchez/ocpp16j/pull/27
+[#28]: https://github.com/aasanchez/ocpp16j/pull/28

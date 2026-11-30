@@ -46,8 +46,11 @@ type CallError struct {
 // It returns one error that joins a [*ValidationError] wrapping
 // [ErrInvalidMessage] for each argument that breaks a rule:
 //   - Field "ErrorCode" if errorCode is not one of the values of Table 7.
-//   - Field "ErrorDetails" if errorDetails is not valid JSON (section
-//     4.1.2).
+//   - Field "ErrorDescription" if errorDescription is not valid UTF-8
+//     (section 4.1.2).
+//   - Field "ErrorDetails" if errorDetails is not valid JSON encoded with
+//     UTF-8 (section 4.1.2), or is not a JSON object (Table 6). null is not
+//     an object.
 func NewCallError(
 	uniqueId UniqueId,
 	errorCode ErrorCode,
@@ -61,7 +64,11 @@ func NewCallError(
 		)
 	}
 
-	err := errors.Join(codeErr, checkJSON(fieldErrorDetails, errorDetails))
+	err := errors.Join(
+		codeErr,
+		checkText(fieldErrorDescription, errorDescription),
+		checkErrorDetails(errorDetails),
+	)
 	if err != nil {
 		return CallError{}, err
 	}

@@ -3,6 +3,7 @@ package ocpp16j
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 )
 
 // Call is a CALL message (MessageTypeId 2): a request. Section 4.2.1: "A
@@ -25,8 +26,15 @@ type Call struct {
 // NewCall returns the [Call] with the given UniqueId, Action and Payload.
 // NewCall keeps a copy of payload.
 //
-// It returns a [*ValidationError] with Field "Payload" that wraps
-// [ErrInvalidMessage] if payload is not valid JSON (section 4.1.2).
+// It returns one error that joins a [*ValidationError] wrapping
+// [ErrInvalidMessage] for each argument that breaks a rule:
+//   - Field "Action" if action is not valid UTF-8 (section 4.1.2).
+//   - Field "Payload" if payload is not valid JSON encoded with UTF-8
+//     (section 4.1.2), or is not a JSON object or null (Table 4).
+//
+// Table 4 calls the empty object {} good practice for a Call without a
+// payload: "Null usually represents something undefined, which is not the
+// same as empty, and also {} is shorter."
 //
 // NewCall accepts any Action, also one that is not one of the 28 Actions of
 // OCPP 1.6: see [Action.IsValid].
@@ -35,9 +43,12 @@ func NewCall(
 	action Action,
 	payload json.RawMessage,
 ) (Call, error) {
-	payloadErr := checkJSON(fieldPayload, payload)
-	if payloadErr != nil {
-		return Call{}, payloadErr
+	err := errors.Join(
+		checkText(fieldAction, string(action)),
+		checkPayload(payload, callPayloadRule, section421),
+	)
+	if err != nil {
+		return Call{}, err
 	}
 
 	return Call{

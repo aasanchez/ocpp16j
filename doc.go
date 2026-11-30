@@ -22,6 +22,14 @@
 // (section 4.1.4). A CallResult does not carry the Action, so the receiver
 // must remember which Action each UniqueId belongs to.
 //
+// # The rules of a message
+//
+// The whole message must be valid JSON encoded with UTF-8 (section 4.1.2).
+// The Payload of a Call or CallResult is a JSON object, or null when there is
+// no payload; the spec calls the empty object {} good practice (Tables 4 and
+// 5). The errorDetails of a CallError is always a JSON object: {} when there
+// are no details (Table 6).
+//
 // # Errors
 //
 // Every rule that a message breaks is reported as a [*ValidationError] with

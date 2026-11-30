@@ -37,12 +37,14 @@ type CallResult struct {
 // match request and result." NewCallResult keeps a copy of payload.
 //
 // It returns a [*ValidationError] with Field "Payload" that wraps
-// [ErrInvalidMessage] if payload is not valid JSON (section 4.1.2).
+// [ErrInvalidMessage] if payload is not valid JSON encoded with UTF-8
+// (section 4.1.2), or is not a JSON object or null (Table 5). Table 5 calls
+// the empty object {} good practice for a CallResult without a payload.
 func NewCallResult(
 	uniqueId UniqueId,
 	payload json.RawMessage,
 ) (CallResult, error) {
-	payloadErr := checkJSON(fieldPayload, payload)
+	payloadErr := checkPayload(payload, callResultPayloadRule, section422)
 	if payloadErr != nil {
 		return CallResult{}, payloadErr
 	}
