@@ -44,6 +44,11 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- `WebSocketSubprotocol` is the WebSocket subprotocol name "ocpp1.6"
+  (OCPP-J 1.6, section 3.1.2, Table 1). `KeyWebSocketPingInterval` and
+  `KeyAuthorizationKey` are the configuration keys of section 7, Table 8
+  and errata v1.0 item 3.10. They are constants only: the package does
+  not use them. ([#36])
 - `DecodePayload` and `EncodePayload` map the Payload of a Call or
   CallResult to the message types of `ocpp16messages` v1.1.0, for the core
   Actions that the Charge Point sends: Authorize, BootNotification,
@@ -172,3 +177,4 @@ with the section names of Conventional Changelog. The project follows
 [#32]: https://github.com/aasanchez/ocpp16j/pull/32
 [#34]: https://github.com/aasanchez/ocpp16j/pull/34
 [#35]: https://github.com/aasanchez/ocpp16j/pull/35
+[#36]: https://github.com/aasanchez/ocpp16j/pull/36
