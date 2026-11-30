@@ -88,7 +88,9 @@ The `Makefile` is the same in `ocpp16types`, `ocpp16messages` and `ocpp16j`.
   schemas in `spec.d/schemas/json`. A copy of the schemas is in
   `tests/testdata/schemas`; `tests/schema_conformance_test.go` checks every
   payload codec against them. When the schemas change in `ocpp.md`, copy
-  them again.
+  them again. The seeds of `FuzzDecodePayload` in
+  `tests_fuzz/seeds/payloads.json` are the payloads that the schema test
+  builds; `TestSchemaConformance_fuzzSeeds` fails when they differ.
 - **First-class types.** A spec concept with a rule is its own Go type with
   a validating constructor, not a bare `string` or `int`.
 - **Minimal API.** Export only what the spec needs. Weigh every new exported
