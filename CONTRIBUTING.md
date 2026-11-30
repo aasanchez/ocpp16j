@@ -56,6 +56,11 @@ Run them locally with:
 - Race: `make test-race` (`./tests_race`, build tag `race`)
 - Bench: `make test-bench` (`./tests_benchmark`, build tag `bench`)
 
+`FuzzDecodePayload` fuzzes `DecodePayload` of all 56 messages. Each input
+that decodes must encode, and the encoded payload must decode and encode
+again to the same bytes. Each error must hold a `*PayloadError` with an
+ErrorCode of Table 7.
+
 ## API changes
 
 The "API diff" job of CI compares the exported API of every pull request with

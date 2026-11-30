@@ -60,6 +60,9 @@ const (
 	schemaDir = "testdata/schemas"
 	// responseSuffix ends the name of the schema of a confirmation.
 	responseSuffix = "Response"
+	// fuzzSeedFile holds the seed payloads of FuzzDecodePayload in
+	// tests_fuzz.
+	fuzzSeedFile = "../tests_fuzz/seeds/payloads.json"
 	// schemaExtension ends the file name of a schema.
 	schemaExtension = ".json"
 	// schemaCount is the number of schemas: a request and a confirmation
@@ -325,6 +328,77 @@ func TestSchemaConformance_everySchemaHasACodec(t *testing.T) {
 	if len(codecs) != schemaCount {
 		t.Fatalf("got %d codecs, want %d", len(codecs), schemaCount)
 	}
+}
+
+// TestSchemaConformance_fuzzSeeds checks that the seeds of
+// FuzzDecodePayload are the payloads that these tests build from the
+// schemas: for each schema, the payload with every field, then the payload
+// with the required fields only when it differs.
+func TestSchemaConformance_fuzzSeeds(t *testing.T) {
+	t.Parallel()
+
+	seeds := loadFuzzSeeds(t)
+	if len(seeds) != schemaCount {
+		t.Fatalf("got seeds for %d schemas, want %d", len(seeds), schemaCount)
+	}
+
+	for _, name := range schemaNames(t) {
+		got := normalizeAll(t, seeds[name])
+		want := seedPayloads(t, loadSchema(t, name))
+
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("seeds of %s are %v, want %v", name, got, want)
+		}
+	}
+}
+
+// loadFuzzSeeds reads the seeds of FuzzDecodePayload, by schema name.
+func loadFuzzSeeds(t *testing.T) map[string][]json.RawMessage {
+	t.Helper()
+
+	data, err := os.ReadFile(fuzzSeedFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var seeds map[string][]json.RawMessage
+
+	err = json.Unmarshal(data, &seeds)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return seeds
+}
+
+// seedPayloads returns the seeds that the schema should have: the payload
+// with every field, then the payload with the required fields only when it
+// differs.
+func seedPayloads(t *testing.T, root *schema) []any {
+	t.Helper()
+
+	full := normalize(t, marshal(t, build(root, "", everyField, noChange())))
+	required := normalize(
+		t, marshal(t, build(root, "", requiredFields, noChange())),
+	)
+
+	if reflect.DeepEqual(required, full) {
+		return []any{full}
+	}
+
+	return []any{full, required}
+}
+
+// normalizeAll returns normalize of each payload.
+func normalizeAll(t *testing.T, payloads []json.RawMessage) []any {
+	t.Helper()
+
+	result := make([]any, len(payloads))
+	for index, payload := range payloads {
+		result[index] = normalize(t, payload)
+	}
+
+	return result
 }
 
 func TestSchemaConformance(t *testing.T) {

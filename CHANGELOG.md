@@ -117,6 +117,12 @@ with the section names of Conventional Changelog. The project follows
   from `aasanchez/ocpp.md`. For each field they check the required fields,
   the JSON types, the integers, maxLength, the enums, the date-time format
   and that no extra field is accepted. No difference was found. ([#34])
+- `FuzzDecodePayload` fuzzes `DecodePayload` of all 56 messages, seeded
+  with payloads built from the official schemas. It checks that a decoded
+  payload encodes and that decode then encode is stable, and that every
+  error holds a `*PayloadError` with an ErrorCode of Table 7. The race
+  suite decodes and encodes payloads from many goroutines, and the
+  benchmark suite measures `DecodePayload` and `EncodePayload`. ([#35])
 
 ### Build System
 
@@ -165,3 +171,4 @@ with the section names of Conventional Changelog. The project follows
 [#31]: https://github.com/aasanchez/ocpp16j/pull/31
 [#32]: https://github.com/aasanchez/ocpp16j/pull/32
 [#34]: https://github.com/aasanchez/ocpp16j/pull/34
+[#35]: https://github.com/aasanchez/ocpp16j/pull/35
