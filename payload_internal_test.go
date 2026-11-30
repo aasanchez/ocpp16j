@@ -1,0 +1,70 @@
+package ocpp16j
+
+import (
+	"encoding/json"
+	"errors"
+	"testing"
+)
+
+func TestDecodeTarget_notPayload(t *testing.T) {
+	t.Parallel()
+
+	// The Payload constraint lets no other type reach decodeTarget.
+	var number int
+
+	err := decodeTarget(&number, json.RawMessage(`{}`))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+func TestEncodeValue_notPayload(t *testing.T) {
+	t.Parallel()
+
+	// The Payload constraint lets no other type reach encodeValue.
+	const notPayload = 1
+
+	data, err := encodeValue(notPayload)
+	if data != nil || err != nil {
+		t.Fatalf("got %s, %v, want nil, nil", data, err)
+	}
+}
+
+func TestMarshalPayload_invalid(t *testing.T) {
+	t.Parallel()
+
+	// The JSON forms of the messages always marshal; a channel does not.
+	_, err := marshalPayload(make(chan int))
+	if !errors.Is(err, ErrInvalidMessage) {
+		t.Fatalf("got %v, want ErrInvalidMessage", err)
+	}
+}
+
+func TestCheckBuild_nil(t *testing.T) {
+	t.Parallel()
+
+	err := checkBuild("6.1", nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+func TestJoinPath(t *testing.T) {
+	t.Parallel()
+
+	const (
+		meterValue = "meterValue"
+		status     = "status"
+	)
+
+	for _, test := range []struct{ path, field, want string }{
+		{meterValue, "", meterValue},
+		{"", status, status},
+		{meterValue, "[0]", "meterValue[0]"},
+		{"idTagInfo", status, "idTagInfo.status"},
+	} {
+		if got := joinPath(test.path, test.field); got != test.want {
+			t.Fatalf("got %q, want %q", got, test.want)
+		}
+	}
+}

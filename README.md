@@ -15,7 +15,8 @@ Protocol 1.6: it parses, builds and validates the `Call`, `CallResult` and
 
 `ocpp16j` holds the RPC framework of OCPP-J 1.6 (section 4 of the OCPP-J
 specification): the three message structures, the message type numbers, the
-unique message ID and the error codes of a `CallError`. It is transport
+unique message ID, the error codes of a `CallError`, and the JSON form of
+the Payload of each Action. It is transport
 agnostic: the JSON can come from a WebSocket, a message broker or a file.
 
 The OCPP 1.6 libraries split the spec by part. A rule belongs only to the
@@ -37,6 +38,9 @@ libraries and the spec disagree, the spec wins: open an issue.
 - **First-class types** - `MessageType`, `UniqueId`, `Action` and
   `ErrorCode` are Go types; `Call`, `CallResult` and `CallError` are
   immutable values with accessors
+- **Payload codec** - `DecodePayload` and `EncodePayload` map the
+  Payload of each Action to the message types of `ocpp16messages`, with
+  strict checks and the Table 7 error code of each fault
 - **Spec spelling** - the ten error codes of Table 7 keep the wire spelling,
   including `OccurenceConstraintViolation` (errata 5.1)
 - **Zero Panics** - All errors returned, never panicked
@@ -119,6 +123,40 @@ data, err := json.Marshal(callError)
 // [4,"162376037","NotSupported","SendLocalList.req not implemented",{}]
 ```
 
+### Decode and encode a Payload
+
+The Payload of a `Call` is the request (`Req`) of its Action, from
+[`ocpp16messages`](https://github.com/aasanchez/ocpp16messages). The
+application picks the type from the Action:
+
+```go
+call, _ := message.(ocpp16j.Call)
+if call.Action() == ocpp16j.ActionBootNotification {
+    req, err := ocpp16j.DecodePayload[bootnotification.Req](call.Payload())
+    if err != nil {
+        // Each fault is a *ocpp16j.PayloadError with the field and the
+        // ErrorCode of Table 7, for example TypeConstraintViolation.
+        return err
+    }
+
+    fmt.Println(req.ChargePointVendor()) // VendorX
+}
+```
+
+`EncodePayload` writes a message as the Payload of a `CallResult` or a
+`Call`:
+
+```go
+conf := heartbeat.NewConf(heartbeat.ConfFields{CurrentTime: now})
+
+payload, err := ocpp16j.EncodePayload(conf)
+if err != nil {
+    return err
+}
+
+result, err := ocpp16j.NewCallResult(call.UniqueId(), payload)
+```
+
 ### Error handling
 
 Every rule that a message breaks is a `*ocpp16j.ValidationError` with the
@@ -134,6 +172,17 @@ case errors.Is(err, ocpp16j.ErrInvalidMessage):
     // the message breaks another rule of section 4
 }
 ```
+
+A field of a Payload that breaks a rule is a `*ocpp16j.PayloadError`. It
+also wraps `ErrInvalidMessage`, and names the `ErrorCode` of Table 7 for the
+fault, so a receiver can answer with a correct `CallError`:
+
+| Fault | ErrorCode |
+|---|---|
+| Not JSON, not an object, or a field the message does not define (errata 3.1) | `FormationViolation` |
+| A field with the wrong JSON type | `TypeConstraintViolation` |
+| A missing required field, or an empty list with cardinality 1..* | `OccurenceConstraintViolation` |
+| A value that its type does not allow | `PropertyConstraintViolation` |
 
 `Error()` never prints the rejected value, only its length; read the `Value`
 field where your application decides it is safe.
@@ -163,6 +212,9 @@ lists every function, type and error, with runnable examples.
 | 4.2.1 Call: 4 elements, Action a string, Payload a JSON object or null (Table 4) | Checked by `Parse` and `NewCall`; `Action.IsValid` for the 28 Actions |
 | 4.2.2 CallResult: 3 elements, Payload a JSON object or null (Table 5) | Checked by `Parse` and `NewCallResult` |
 | 4.2.3 CallError: 5 elements, ErrorCode of Table 7, errorDescription a string, errorDetails a JSON object (Table 6) | Checked by `Parse` and `NewCallError` |
+| 4.2.1, 4.2.2 Payload fields, JSON types and required fields of each message, no extra fields (errata 3.1) | `DecodePayload`: Authorize, BootNotification, DataTransfer, Heartbeat, MeterValues, StartTransaction, StatusNotification and StopTransaction; the other Actions are planned |
+| Table 7 ErrorCode of each Payload fault | `*PayloadError` |
+| Errata 2.1 (Celcius), 2.3 (interval is an integer), 2.5 (StopTransaction reason is optional) | `DecodePayload` and `EncodePayload` |
 | 4.2.4 Payload schemas | Planned |
 
 ## Development

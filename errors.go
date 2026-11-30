@@ -32,7 +32,9 @@ const specName = "OCPP-J 1.6 section "
 
 // ValidationError describes one part of a message that breaks a rule of the
 // OCPP-J 1.6 specification. Every function in this package returns its
-// validation failures as *ValidationError values.
+// validation failures as *ValidationError values, except [DecodePayload]
+// and [EncodePayload], which return a [*PayloadError] for each field of a
+// Payload.
 //
 // A *ValidationError wraps [ErrInvalidMessage] or
 // [ErrUnsupportedMessageType], so [errors.Is] still works. Use
@@ -79,7 +81,7 @@ type ValidationError struct {
 //
 // The rule follows the Go convention for error strings: Error drops a final
 // period from Rule and writes its first letter in lower case, unless the
-// first word is in capitals, such as "CALL". Rule keeps the exact spec text.
+// first word is a name, such as "CALL". Rule keeps the exact spec text.
 //
 // Error never includes the rejected value, only its length in bytes. The app
 // decides whether to show the value: it can read the Value field.
@@ -118,12 +120,13 @@ func (e *ValidationError) Unwrap() error {
 
 // errorRule returns rule in the form of a Go error string, for Error: it
 // drops a final period and writes the first letter in lower case, unless the
-// first word is in capitals.
+// first word is a name with a capital letter after its first letter, such
+// as "CALL" or "CiString20Type".
 func errorRule(rule string) string {
 	rule = strings.TrimSuffix(rule, ".")
 
 	word, _, _ := strings.Cut(rule, " ")
-	if word == "" || isCapitalWord(word) {
+	if word == "" || isName(word) {
 		return rule
 	}
 
@@ -132,21 +135,14 @@ func errorRule(rule string) string {
 	return strings.ToLower(rule[:firstLength]) + rule[firstLength:]
 }
 
-// isCapitalWord reports whether word has two or more letters and its second
-// byte is an upper case ASCII letter, as in "CALL" or "MUST".
-func isCapitalWord(word string) bool {
-	const (
-		minLength    = 2
-		secondLetter = 1
-	)
+// isName reports whether word has an upper case ASCII letter after its
+// first byte, as in "CALL", "MUST" or "IdTagInfo".
+func isName(word string) bool {
+	const firstLength = 1
 
-	if len(word) < minLength {
-		return false
-	}
-
-	second := word[secondLetter]
-
-	return second >= 'A' && second <= 'Z'
+	return strings.ContainsFunc(word[firstLength:], func(letter rune) bool {
+		return letter >= 'A' && letter <= 'Z'
+	})
 }
 
 // byteCount returns "1 byte" or "N bytes".
