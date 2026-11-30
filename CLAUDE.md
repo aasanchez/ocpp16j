@@ -39,7 +39,7 @@ Reading the code should feel like reading the spec itself.
 
 ## Prerequisites
 
-- Go >= 1.24
+- Go >= 1.26
 - Tools: golangci-lint, staticcheck, gci, gofumpt, golines
 
 ## Common Commands
@@ -52,9 +52,10 @@ go test -race ./...                # Run with race detector
 go test -cover ./...               # Show coverage percentage
 go test -run TestSpecificName ./.. # Run a single test
 go vet ./...                       # Static analysis
-make lint                          # golangci-lint + go vet + staticcheck
+make lint                          # golangci-lint (incl. staticcheck) + go vet
 make format                        # gci + gofumpt + golines + gofmt
 make test                          # Unit and example tests with coverage
+make test-all                      # Lint and every suite, before a release
 ```
 
 ## Architecture
@@ -166,13 +167,16 @@ provide it explicitly when decoding.
 
 ## Linting
 
-golangci-lint config is in `golangci.yml`. Key settings:
+`golangci.yml` is shared with ocpp16types and ocpp16messages; only the
+module names under `depguard` and `wrapcheck` differ. Key settings:
 
-- All linters enabled except: `wsl`, `testpackage`, `godot`
-- `wsl_v5` enabled instead of `wsl`
-- `depguard`: only stdlib + `github.com/aasanchez/ocpp16j` +
-  `github.com/aasanchez/ocpp16messages` allowed
-- `exhaustruct`: all struct fields must be explicitly initialized
+- `default: all`, pinned to golangci-lint v2.15.0 in CI
+- Disabled: `wsl`, `exhaustruct`, `gomodguard` (replaced by `wsl_v5`,
+  `exhaustruct_v5`, `gomodguard_v2`), `testpackage`, `godot`
+- `depguard`: only stdlib + `github.com/aasanchez/ocpp16j`,
+  `github.com/aasanchez/ocpp16messages` and
+  `github.com/aasanchez/ocpp16types` allowed
+- `make lint` lints every suite with `--build-tags=race,fuzz,bench`
 - Reports written to `reports/`
 
 ## Dependencies

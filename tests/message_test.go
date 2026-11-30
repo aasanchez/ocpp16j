@@ -26,6 +26,10 @@ const (
 	errFmtExpErrGot                             = "expected %v, got %v"
 	errFmtElementCount                          = "expected %d elements, got %d"
 	errExpectedErrGotNil                        = "expected error, got nil"
+	// Positions of the elements in an OCPP-J message array.
+	messageTypeIdIndex = 0
+	uniqueIdIndex      = 1
+	errorCodeIndex     = 2
 )
 
 // --- MessageType constants ---

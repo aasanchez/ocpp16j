@@ -183,7 +183,7 @@ func Test_CallError_MarshalJSON_CorrectErrorCode(
 
 	var errorCode string
 
-	_ = json.Unmarshal(elements[2], &errorCode)
+	_ = json.Unmarshal(elements[errorCodeIndex], &errorCode)
 
 	if errorCode != testErrorCode.String() {
 		t.Fatalf(
@@ -217,7 +217,7 @@ func Test_CallError_MarshalJSON_CorrectMessageTypeId(
 
 	var messageTypeId uint8
 
-	_ = json.Unmarshal(elements[0], &messageTypeId)
+	_ = json.Unmarshal(elements[messageTypeIdIndex], &messageTypeId)
 
 	if messageTypeId != uint8(ocpp16json.MessageTypeCallError) {
 		t.Fatalf(
