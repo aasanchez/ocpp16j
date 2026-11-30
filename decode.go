@@ -6,6 +6,7 @@ import (
 	"maps"
 	"slices"
 	"strconv"
+	"strings"
 
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -38,6 +39,8 @@ const (
 	typeDateTime = "dateTime"
 	typeText     = "Text"
 	typeString   = "String"
+	typeBoolean  = "boolean"
+	typeDecimal  = "decimal"
 )
 
 // integerBits makes strconv.ParseInt return a number in the range of
@@ -51,10 +54,14 @@ const integerBits = 32
 const integerRule = "package limit: a signed 32-bit integer, -2147483648 to " +
 	"2147483647 (xs:int in the OCPP 1.6 SOAP schema)"
 
+// noDigits is the position of the decimal point before the first digit.
+const noDigits = 0
+
 // Bytes that start a JSON value.
 const (
 	quote      = '"'
 	arrayStart = '['
+	minus      = '-'
 )
 
 // payloadKind tells a request from a confirmation, for the rule that the
@@ -469,8 +476,8 @@ func list[T any](ocppType string, item valueParser[T]) valueParser[[]T] {
 	}
 }
 
-// ciString20, ciString25, ciString50 and ciString255 read the CiString
-// types of section 7.
+// ciString20, ciString25, ciString50, ciString255 and ciString500 read
+// the CiString types of section 7.
 func ciString20() valueParser[types.CiString20Type] {
 	return fromText("CiString20Type", types.NewCiString20Type)
 }
@@ -487,6 +494,10 @@ func ciString255() valueParser[types.CiString255Type] {
 	return fromText("CiString255Type", types.NewCiString255Type)
 }
 
+func ciString500() valueParser[types.CiString500Type] {
+	return fromText("CiString500Type", types.NewCiString500Type)
+}
+
 // dateTime reads a field of type dateTime.
 func dateTime() valueParser[types.DateTime] {
 	return fromText(typeDateTime, types.NewDateTime)
@@ -499,4 +510,108 @@ func idToken() valueParser[types.IdToken] {
 
 		return types.NewIdToken(token), err
 	})
+}
+
+// boolean reads a field of type boolean: the JSON literal true or false.
+//
+//nolint:revive // The results follow valueParser: the value, then ok.
+func boolean(obj *object, path string, raw json.RawMessage) (bool, bool) {
+	switch string(raw) {
+	case jsonTrue:
+		return true, true
+	case jsonFalse:
+		return false, true
+	default:
+		obj.dec.typeFault(path, string(raw), typeBoolean, obj.section)
+
+		return false, false
+	}
+}
+
+// decimal reads a field of type decimal: a JSON number. It writes a number
+// with an exponent, such as 1.5e1, in decimal notation before it builds the
+// [types.Decimal], because JSON allows an exponent and decimal notation does
+// not.
+func decimal(
+	obj *object,
+	path string,
+	raw json.RawMessage,
+) (types.Decimal, bool) {
+	var number json.Number
+
+	first := raw[firstByte]
+	isNumber := first == minus || (first >= '0' && first <= '9')
+
+	if !isNumber || json.Unmarshal(raw, &number) != nil {
+		obj.dec.typeFault(path, string(raw), typeDecimal, obj.section)
+
+		return types.Decimal{}, false
+	}
+
+	value, err := types.NewDecimal(decimalNotation(string(raw)))
+	if err != nil {
+		obj.dec.valueFaults(path, string(raw), obj.section, err)
+
+		return value, false
+	}
+
+	return value, true
+}
+
+// maxExponent is the largest exponent, positive or negative, that
+// decimalNotation writes out. A larger exponent would take more memory than
+// any decimal of OCPP 1.6 needs; decimalNotation returns such a number
+// unchanged, and NewDecimal rejects it.
+const maxExponent = 100
+
+// Parts of a JSON number and of decimal notation.
+const (
+	exponentMark = "e"
+	minusSign    = "-"
+	decimalPoint = "."
+	zeroDigit    = "0"
+)
+
+// The JSON literals of a boolean.
+const (
+	jsonTrue  = "true"
+	jsonFalse = "false"
+)
+
+// decimalNotation returns number, a JSON number, in decimal notation, with
+// no exponent. It returns number unchanged if it has no exponent or an
+// exponent beyond maxExponent.
+func decimalNotation(number string) string {
+	mantissa, exponentText, found := strings.Cut(
+		strings.ToLower(number), exponentMark,
+	)
+	if !found {
+		return number
+	}
+
+	exponent, err := strconv.Atoi(exponentText)
+	if err != nil || exponent > maxExponent || exponent < -maxExponent {
+		return number
+	}
+
+	unsigned, negative := strings.CutPrefix(mantissa, minusSign)
+
+	sign := ""
+	if negative {
+		sign = minusSign
+	}
+
+	integerPart, fractionPart, _ := strings.Cut(unsigned, decimalPoint)
+	digits := integerPart + fractionPart
+	point := len(integerPart) + exponent
+
+	switch {
+	case point <= noDigits:
+		return sign + zeroDigit + decimalPoint +
+			strings.Repeat(zeroDigit, -point) + digits
+	case point >= len(digits):
+		return sign + digits + strings.Repeat(zeroDigit, point-len(digits))
+	default:
+		return sign + digits[:point] + decimalPoint + digits[point:]
+	}
 }

@@ -11,6 +11,8 @@ import (
 const (
 	// invalidUTF8 is a byte that is never valid in UTF-8.
 	invalidUTF8 = "\xff"
+	// jsonTrue is the JSON literal true.
+	jsonTrue = "true"
 	// jsonNull is the JSON literal null.
 	jsonNull = "null"
 	// spacedObject is an empty object with insignificant whitespace.
@@ -34,7 +36,7 @@ const (
 
 // notObjects returns JSON values that are neither an object nor null.
 func notObjects() []string {
-	return []string{`[]`, `"text"`, `1`, `true`, `false`}
+	return []string{`[]`, `"text"`, `1`, jsonTrue, `false`}
 }
 
 func TestParse_invalidUTF8(t *testing.T) {
