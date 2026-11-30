@@ -1,9 +1,11 @@
 package ocpp16j
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"strconv"
+	"unicode/utf8"
 )
 
 // Rules of OCPP-J 1.6 that Parse and the constructors check, in the exact
@@ -39,6 +41,18 @@ const (
 	actionRule = "the name of the remote procedure or action. This will be " +
 		"a case-sensitive string containing the same value as the " +
 		"Action-field in SOAP-based messages, without the preceding slash."
+	// callPayloadRule is the Payload row of Table 4.
+	callPayloadRule = "Payload is a JSON object containing the arguments " +
+		"relevant to the Action. If there is no payload JSON allows for " +
+		"two different notations: null or and empty object {}."
+	// callResultPayloadRule is the Payload row of Table 5.
+	callResultPayloadRule = "Payload is a JSON object containing the " +
+		"results of the executed Action. If there is no payload JSON " +
+		"allows for two different notations: null or and empty object {}."
+	// errorDetailsRule is the ErrorDetails row of Table 6.
+	errorDetailsRule = "This JSON object describes error details in an " +
+		"undefined way. If there are no error details you MUST fill in an " +
+		"empty object {}."
 	// errorDescriptionRule is the ErrorDescription row of Table 6.
 	errorDescriptionRule = "Should be filled in if possible, otherwise a " +
 		"clear empty string “”."
@@ -61,6 +75,12 @@ const (
 	emptyLength = 0
 	// firstByte is the index of the first byte of a JSON value.
 	firstByte = 0
+	// jsonWhitespace is the insignificant whitespace of JSON (RFC 8259).
+	jsonWhitespace = " \t\r\n"
+	// jsonNull is the JSON literal null.
+	jsonNull = "null"
+	// objectStart is the first byte of a JSON object.
+	objectStart = '{'
 )
 
 // decimalBase and messageTypeBits read a MessageTypeId as a decimal
@@ -83,14 +103,15 @@ const (
 // ErrorDetails of a CallError as JSON text.
 //
 // Parse checks, in this order:
-//  1. data is valid JSON (section 4.1.2) and a JSON array with at least one
-//     element (section 4.1).
+//  1. data is valid JSON encoded with UTF-8 (section 4.1.2) and a JSON
+//     array with at least one element (section 4.1).
 //  2. The first element, the MessageTypeId, is 2, 3 or 4 (Table 2).
 //  3. The message has the number of elements of its type: 4 for a Call, 3
 //     for a CallResult, 5 for a CallError (section 4.2).
 //  4. Each element has its type: UniqueId a string of at most 36 characters
-//     (Table 3), Action a string (Table 4), errorCode a value of Table 7 and
-//     errorDescription a string (Table 6).
+//     (Table 3), Action a string (Table 4), Payload a JSON object or null
+//     (Tables 4 and 5), errorCode a value of Table 7, errorDescription a
+//     string and errorDetails a JSON object (Table 6).
 //
 // It returns an error as soon as step 1, 2 or 3 fails. In step 4 it checks
 // every element and joins one [*ValidationError] for each element that
@@ -126,8 +147,9 @@ func Parse(data []byte) (Message, error) {
 
 // parseWrapper returns the elements of the JSON array in data.
 func parseWrapper(data []byte) ([]json.RawMessage, error) {
-	if !json.Valid(data) {
-		return nil, invalid(fieldMessage, string(data), jsonRule, section412)
+	jsonErr := checkJSON(fieldMessage, data)
+	if jsonErr != nil {
+		return nil, jsonErr
 	}
 
 	var elements []json.RawMessage
@@ -189,7 +211,11 @@ func parseCall(elements []json.RawMessage) (Call, error) {
 		elements[callActionIndex], fieldAction, actionRule, section421,
 	)
 
-	err := errors.Join(idErr, actionErr)
+	payloadErr := checkPayload(
+		elements[callPayloadIndex], callPayloadRule, section421,
+	)
+
+	err := errors.Join(idErr, actionErr, payloadErr)
 	if err != nil {
 		return Call{}, err
 	}
@@ -211,8 +237,13 @@ func parseCallResult(elements []json.RawMessage) (CallResult, error) {
 	}
 
 	uniqueId, idErr := parseUniqueId(elements[uniqueIdIndex])
-	if idErr != nil {
-		return CallResult{}, idErr
+	payloadErr := checkPayload(
+		elements[resultPayloadIndex], callResultPayloadRule, section422,
+	)
+
+	err := errors.Join(idErr, payloadErr)
+	if err != nil {
+		return CallResult{}, err
 	}
 
 	return CallResult{
@@ -237,7 +268,9 @@ func parseCallError(elements []json.RawMessage) (CallError, error) {
 		fieldErrorDescription, errorDescriptionRule, section423,
 	)
 
-	err := errors.Join(idErr, codeErr, descriptionErr)
+	detailsErr := checkErrorDetails(elements[errorDetailsIndex])
+
+	err := errors.Join(idErr, codeErr, descriptionErr, detailsErr)
 	if err != nil {
 		return CallError{}, err
 	}
@@ -303,10 +336,58 @@ func parseString(
 }
 
 // checkJSON returns a *ValidationError for field if value is not valid
-// JSON (section 4.1.2).
-func checkJSON(field string, value json.RawMessage) error {
-	if !json.Valid(value) {
+// JSON encoded with UTF-8 (section 4.1.2). json.Valid alone accepts
+// invalid UTF-8 in a string.
+func checkJSON(field string, value []byte) error {
+	if !utf8.Valid(value) || !json.Valid(value) {
 		return invalid(field, string(value), jsonRule, section412)
+	}
+
+	return nil
+}
+
+// checkText returns a *ValidationError for field if value is not valid
+// UTF-8 (section 4.1.2). json.Marshal would replace each invalid byte with
+// U+FFFD and so change the value without an error.
+func checkText(field, value string) error {
+	if !utf8.ValidString(value) {
+		return invalid(field, value, jsonRule, section412)
+	}
+
+	return nil
+}
+
+// checkPayload returns a *ValidationError for the Payload if payload is not
+// valid JSON (section 4.1.2), or is not a JSON object or null (rule of
+// Table 4 or 5, in section).
+func checkPayload(payload json.RawMessage, rule, section string) error {
+	jsonErr := checkJSON(fieldPayload, payload)
+	if jsonErr != nil {
+		return jsonErr
+	}
+
+	value := bytes.Trim(payload, jsonWhitespace)
+	if value[firstByte] != objectStart && string(value) != jsonNull {
+		return invalid(fieldPayload, string(payload), rule, section)
+	}
+
+	return nil
+}
+
+// checkErrorDetails returns a *ValidationError for the ErrorDetails if
+// details is not valid JSON (section 4.1.2) or not a JSON object (Table 6).
+// null is not an object: "If there are no error details you MUST fill in an
+// empty object {}."
+func checkErrorDetails(details json.RawMessage) error {
+	jsonErr := checkJSON(fieldErrorDetails, details)
+	if jsonErr != nil {
+		return jsonErr
+	}
+
+	if bytes.Trim(details, jsonWhitespace)[firstByte] != objectStart {
+		return invalid(
+			fieldErrorDetails, string(details), errorDetailsRule, section423,
+		)
 	}
 
 	return nil

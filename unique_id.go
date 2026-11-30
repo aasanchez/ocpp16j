@@ -44,8 +44,14 @@ type UniqueId struct {
 // length in characters (Unicode code points), not in bytes.
 //
 // It returns a [*ValidationError] with Field "UniqueId" that wraps
-// [ErrInvalidMessage] if value has more than 36 characters (Table 3).
+// [ErrInvalidMessage] if value is not valid UTF-8 (section 4.1.2) or has
+// more than 36 characters (Table 3).
 func NewUniqueId(value string) (UniqueId, error) {
+	textErr := checkText(fieldUniqueId, value)
+	if textErr != nil {
+		return UniqueId{}, textErr
+	}
+
 	if utf8.RuneCountInString(value) > maxUniqueIdLength {
 		return UniqueId{}, invalid(
 			fieldUniqueId, value, uniqueIdRule, section414,

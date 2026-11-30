@@ -45,6 +45,12 @@ func parseSeeds() []string {
 		`[4,"id","BadCode","",{}]`,
 		`[4,"id","GenericError","",42]`,
 		`[2,123,"Action",{}]`,
+		`[2,"1","Heartbeat",null]`,
+		`[2,"1","Heartbeat",[]]`,
+		`[3,"1",[]]`,
+		`[4,"1","GenericError","",null]`,
+		`[4,"1","GenericError","",[]]`,
+		"[2,\"1\",\"Heartbeat\",{\"a\":\"\xff\"}]",
 		`[2,"` + strings.Repeat("x", tooLongUniqueId) + `","Action",{}]`,
 	}
 }

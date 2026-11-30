@@ -22,8 +22,9 @@ const (
 )
 
 // FuzzNewUniqueId feeds random strings to NewUniqueId and
-// verifies: never panics, accepts at most 36 characters
-// (Table 3), and round-trips through String().
+// verifies: never panics, accepts valid UTF-8 (section 4.1.2)
+// of at most 36 characters (Table 3), and round-trips through
+// String().
 func FuzzNewUniqueId(f *testing.F) {
 	for _, seed := range uniqueIdSeeds() {
 		f.Add(seed)
@@ -32,7 +33,8 @@ func FuzzNewUniqueId(f *testing.F) {
 	f.Fuzz(func(t *testing.T, input string) {
 		uniqueId, err := ocpp16j.NewUniqueId(input)
 
-		shouldBeValid := utf8.RuneCountInString(input) <= maxUniqueIdLength
+		shouldBeValid := utf8.ValidString(input) &&
+			utf8.RuneCountInString(input) <= maxUniqueIdLength
 
 		if (err == nil) != shouldBeValid {
 			t.Fatalf(

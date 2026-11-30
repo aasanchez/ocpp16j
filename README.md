@@ -156,14 +156,14 @@ lists every function, type and error, with runnable examples.
 | OCPP-J 1.6 | Status |
 |---|---|
 | 4.1 A message is a JSON array (the wrapper) | Checked by `Parse` |
-| 4.1.2 Valid JSON | Checked by `Parse` and the constructors |
+| 4.1.2 Valid JSON encoded with UTF-8 | Checked by `Parse` and the constructors |
 | 4.1.3 Message Type Numbers 2, 3 and 4 (Table 2) | Checked by `Parse` (`ErrUnsupportedMessageType`) |
 | 4.1.4 Message ID: a string of at most 36 characters (Table 3) | Checked by `Parse` and `NewUniqueId` |
 | 4.1.4 Message ID unique per connection, equal in the response | Not checked: needs the connection state |
-| 4.2.1 Call: 4 elements, Action a string (Table 4) | Checked by `Parse`; `Action.IsValid` for the 28 Actions |
-| 4.2.2 CallResult: 3 elements (Table 5) | Checked by `Parse` |
-| 4.2.3 CallError: 5 elements, ErrorCode of Table 7, errorDescription a string | Checked by `Parse` and `NewCallError` |
-| 4.1.2 UTF-8, Payload and ErrorDetails JSON objects, schemas (4.2.4) | Planned |
+| 4.2.1 Call: 4 elements, Action a string, Payload a JSON object or null (Table 4) | Checked by `Parse` and `NewCall`; `Action.IsValid` for the 28 Actions |
+| 4.2.2 CallResult: 3 elements, Payload a JSON object or null (Table 5) | Checked by `Parse` and `NewCallResult` |
+| 4.2.3 CallError: 5 elements, ErrorCode of Table 7, errorDescription a string, errorDetails a JSON object (Table 6) | Checked by `Parse` and `NewCallError` |
+| 4.2.4 Payload schemas | Planned |
 
 ## Development
 
