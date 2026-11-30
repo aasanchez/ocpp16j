@@ -47,7 +47,7 @@ validation is delegated to
 go get github.com/aasanchez/ocpp16j
 ```
 
-Requires Go 1.24 or later.
+Requires Go 1.26 or later.
 
 ## Quick Start
 

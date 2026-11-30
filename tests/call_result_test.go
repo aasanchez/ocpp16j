@@ -143,7 +143,7 @@ func Test_CallResult_MarshalJSON_CorrectMessageTypeId(
 
 	var messageTypeId uint8
 
-	_ = json.Unmarshal(elements[0], &messageTypeId)
+	_ = json.Unmarshal(elements[messageTypeIdIndex], &messageTypeId)
 
 	if messageTypeId != uint8(ocpp16json.MessageTypeCallResult) {
 		t.Fatalf(

@@ -10,6 +10,7 @@ import (
 
 const (
 	maxUniqueIdLength    = 36
+	tooLongUniqueId      = maxUniqueIdLength + 1
 	shortUniqueIdValue   = "19223201"
 	validGUID            = "550e8400-e29b-41d4-a716-446655440000"
 	errFmtExpMsgID       = "expected ErrInvalidMessageID, got %v"
@@ -71,7 +72,7 @@ func Test_NewUniqueId_Empty(t *testing.T) {
 func Test_NewUniqueId_ExceedsMaxLength(t *testing.T) {
 	t.Parallel()
 
-	value := strings.Repeat("x", maxUniqueIdLength+1)
+	value := strings.Repeat("x", tooLongUniqueId)
 
 	_, err := ocpp16json.NewUniqueId(value)
 	if !errors.Is(err, ocpp16json.ErrInvalidMessageID) {
