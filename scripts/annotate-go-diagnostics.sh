@@ -37,3 +37,4 @@ while IFS= read -r raw; do
 
   echo "::${level}::${line}"
 done
+
