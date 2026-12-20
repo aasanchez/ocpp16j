@@ -219,7 +219,7 @@ lists every function, type and error, with runnable examples.
 | Table 7 ErrorCode of each Payload fault | `*PayloadError` |
 | Errata 2.1 (Celcius), 2.2 (idTagInfo of SendLocalList), 2.3 and 2.4 (interval, retries and retryInterval are integers), 2.5 (StopTransaction reason is optional) | `DecodePayload` and `EncodePayload` |
 | 3.1.2 WebSocket subprotocol name `ocpp1.6` (Table 1) | `WebSocketSubprotocol` |
-| 4.2.4 Payload schemas (errata 3.6) | `DecodePayload` and `EncodePayload` are tested against the 56 official schemas in `tests/testdata/schemas` |
+| 4.2.4 Payload schemas (errata 3.6) | `DecodePayload` and `EncodePayload` are tested against the 56 official schemas in `testdata/schemas` |
 | 7 Configuration keys WebSocketPingInterval (Table 8) and AuthorizationKey (errata 3.10) | `KeyWebSocketPingInterval`, `KeyAuthorizationKey`; values not checked |
 
 ## Development
@@ -230,39 +230,52 @@ The `Makefile` is the same in `ocpp16types`, `ocpp16messages` and `ocpp16j`.
 [AGENTS.md](AGENTS.md) lists the tools that each target needs.
 
 ```bash
-make test           # Unit tests with coverage, in reports/coverage.out
-make test-coverage  # HTML coverage report, in reports/coverage.html
-make test-example   # Example tests (the godoc examples)
-make test-race      # All tests with the race detector
-make test-fuzz      # Each fuzzer in ./tests_fuzz for FUZZTIME (default 5s)
-make test-bench     # Benchmarks in ./tests_benchmark, in reports/bench.txt
-make test-all       # lint, test, test-example, test-fuzz, test-bench, test-race
-make lint           # golangci-lint and go vet, also with GOARCH=386
-make lint-md        # markdownlint on every Markdown file
-make format         # gci, gofumpt, golines and gofmt
-make api-diff       # Exported API changes compared with origin/main
-make release-check  # Exported API changes since the latest release
-make pkgsite        # Local documentation server on port 8080
+make test               # Coverage run of every level, then the fuzzers
+make check              # Lint, unit and functional tests, build: what CI checks
+make test-unit          # Unit tests only (*_test.go)
+make test-functional    # Functional tests only (*_functional_test.go)
+make test-race          # Every level with the race detector
+make test-coverage      # Every level under -race, each package held to its floor
+make test-coverage-html # HTML coverage report, in reports/coverage.html
+make test-example       # Example tests (the godoc examples)
+make test-fuzz          # Each fuzz target for FUZZ_TIME (default 5s)
+make test-bench         # Benchmarks, in reports/bench.txt
+make lint               # golangci-lint, go vet (also GOARCH=386), test levels
+make lint-md            # markdownlint on every Markdown file
+make format             # gci, gofumpt, golines and gofmt
+make api-diff           # Exported API changes compared with origin/main
+make release-check      # Exported API changes since the latest release
+make pkgsite            # Local documentation server on port 8080
 ```
 
-### Test suites
+### Tests
 
-`go test ./...` runs the unit tests and the example tests. The opt-in
-suites need a build tag, so a plain `go test ./...` leaves them out:
+[docs/testing.md](docs/testing.md) is the testing policy: the test levels,
+what a change owes, and how to run each level. The test level of a file
+comes from its name and its build constraint:
 
-- Fuzz tests: `./tests_fuzz`, build tag `fuzz` (`make test-fuzz`).
-- Benchmarks: `./tests_benchmark`, build tag `bench` (`make test-bench`).
-- Race tests: `./tests_race`, build tag `race`. `make test-race` runs them
-  and every other test with the race detector.
+- Unit tests: `*_test.go`, with `//go:build !functional && !integration`.
+  Runnable examples, race tests, benchmarks and most fuzz targets are unit
+  tests.
+- Functional tests: `*_functional_test.go`, with
+  `//go:build !unit && !integration`. Here they read the official schemas
+  and the fuzz seeds in `testdata/`.
 
-CI runs the race detector on every pull request and compiles the fuzz and
-benchmark suites. The Weekly workflow runs all of them.
+Fuzz targets and benchmarks sit beside the code they test. Plain
+`go test ./...` runs every level, and each fuzz target over its seeds and
+over the crashers saved in `testdata/fuzz/`. `make test-fuzz` fuzzes each
+target for `FUZZ_TIME`; `make test-bench` runs the benchmarks.
+
+CI runs every level once under the race detector, holds each package to
+90% statement coverage, and checks the level of each test file. The
+Weekly workflow fuzzes and benchmarks.
 
 ### CI
 
 GitHub Actions runs the same workflows as in `ocpp16types` and
-`ocpp16messages`: CI (module hygiene, tests with coverage, race, golangci-lint
-v2.15.0, go vet also with `GOARCH=386`, docs smoke with markdownlint, API
+`ocpp16messages`: CI (module hygiene, every test level under the race detector
+with a 90% coverage floor, golangci-lint v2.15.0, go vet also with
+`GOARCH=386` and the test-levels check, docs smoke with markdownlint, API
 diff, required checks), Dependency Review, Weekly Security, Weekly, Go Report
 Card and Release.
 
@@ -272,11 +285,10 @@ Card and Release.
 .
 ├── *.go               # The package: Parse, Call, CallResult, CallError,
 │                      # MessageType, UniqueId, Action, ErrorCode, errors
+├── *_test.go          # Tests beside the code (docs/testing.md)
 ├── example_*_test.go  # Runnable examples shown on pkg.go.dev
-├── tests/             # Public API tests (black-box)
-├── tests_fuzz/        # Fuzzers (build tag fuzz)
-├── tests_race/        # Race tests (build tag race)
-├── tests_benchmark/   # Benchmarks (build tag bench)
+├── testdata/          # Official schemas and fuzz seeds
+├── docs/testing.md    # Testing policy
 └── scripts/           # Release and CI helper scripts
 ```
 
