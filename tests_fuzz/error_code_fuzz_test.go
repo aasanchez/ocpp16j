@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aasanchez/ocpp16j"
+	"github.com/evcorehq/ocpp16j"
 )
 
 // longGarbageLength is the length of a long garbage seed.

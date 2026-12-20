@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/aasanchez/ocpp16j"
+	"github.com/evcorehq/ocpp16j"
 )
 
 // NewCall builds the Heartbeat request of a Charge Point. Heartbeat.req has

@@ -3,8 +3,8 @@ package ocpp16j
 import (
 	"encoding/json"
 
-	"github.com/aasanchez/ocpp16messages/reset"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/reset"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // Sections of Reset.req and Reset.conf.

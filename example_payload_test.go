@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/aasanchez/ocpp16j"
-	"github.com/aasanchez/ocpp16messages/bootnotification"
-	"github.com/aasanchez/ocpp16messages/heartbeat"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/bootnotification"
+	"github.com/evcorehq/ocpp16messages/heartbeat"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // A Central System reads the BootNotification of section 4.2.1: Parse

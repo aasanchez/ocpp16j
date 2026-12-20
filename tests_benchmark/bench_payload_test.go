@@ -6,11 +6,11 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/aasanchez/ocpp16j"
-	"github.com/aasanchez/ocpp16messages/bootnotification"
-	"github.com/aasanchez/ocpp16messages/heartbeat"
-	"github.com/aasanchez/ocpp16messages/metervalues"
-	"github.com/aasanchez/ocpp16messages/setchargingprofile"
+	"github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/bootnotification"
+	"github.com/evcorehq/ocpp16messages/heartbeat"
+	"github.com/evcorehq/ocpp16messages/metervalues"
+	"github.com/evcorehq/ocpp16messages/setchargingprofile"
 )
 
 // Sample payloads that the payload benchmarks decode and encode.

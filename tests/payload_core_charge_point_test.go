@@ -3,16 +3,16 @@ package ocpp16j_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16j"
-	"github.com/aasanchez/ocpp16messages/authorize"
-	"github.com/aasanchez/ocpp16messages/bootnotification"
-	"github.com/aasanchez/ocpp16messages/datatransfer"
-	"github.com/aasanchez/ocpp16messages/heartbeat"
-	"github.com/aasanchez/ocpp16messages/metervalues"
-	"github.com/aasanchez/ocpp16messages/starttransaction"
-	"github.com/aasanchez/ocpp16messages/statusnotification"
-	"github.com/aasanchez/ocpp16messages/stoptransaction"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/authorize"
+	"github.com/evcorehq/ocpp16messages/bootnotification"
+	"github.com/evcorehq/ocpp16messages/datatransfer"
+	"github.com/evcorehq/ocpp16messages/heartbeat"
+	"github.com/evcorehq/ocpp16messages/metervalues"
+	"github.com/evcorehq/ocpp16messages/starttransaction"
+	"github.com/evcorehq/ocpp16messages/statusnotification"
+	"github.com/evcorehq/ocpp16messages/stoptransaction"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // Payloads of the core Actions that the Charge Point sends, each with every

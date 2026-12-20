@@ -20,7 +20,7 @@
 //
 // The Payload of a Call is the request (Req) of its Action, and the
 // Payload of a CallResult is the confirmation (Conf) of the Action of the
-// Call it answers. The packages of github.com/aasanchez/ocpp16messages
+// Call it answers. The packages of github.com/evcorehq/ocpp16messages
 // define these messages (OCPP 1.6, chapter 6). [DecodePayload] reads a
 // Payload as one of them, and [EncodePayload] writes one as a Payload:
 //
@@ -72,7 +72,7 @@
 // does not open or manage WebSocket connections, keep track of the Calls in
 // progress, apply timeouts or decide when to send a CallError: that is the
 // work of the application. The rules of the OCPP 1.6 messages (chapter 6)
-// and types (chapter 7) belong to github.com/aasanchez/ocpp16messages and
-// github.com/aasanchez/ocpp16types; this package maps their values to and
+// and types (chapter 7) belong to github.com/evcorehq/ocpp16messages and
+// github.com/evcorehq/ocpp16types; this package maps their values to and
 // from JSON and reports their faults with the ErrorCode of Table 7.
 package ocpp16j

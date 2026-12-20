@@ -3,8 +3,8 @@ package ocpp16j
 import (
 	"encoding/json"
 
-	fsn "github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
-	types "github.com/aasanchez/ocpp16types"
+	fsn "github.com/evcorehq/ocpp16messages/firmwarestatusnotification"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // Sections of FirmwareStatusNotification.req and

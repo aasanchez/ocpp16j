@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	types "github.com/aasanchez/ocpp16types"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // References and rules that [PayloadError] cites for the faults that this

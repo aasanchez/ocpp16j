@@ -3,7 +3,7 @@ package ocpp16j
 import (
 	"encoding/json"
 
-	"github.com/aasanchez/ocpp16messages/metervalues"
+	"github.com/evcorehq/ocpp16messages/metervalues"
 )
 
 // Sections of MeterValues.req and MeterValues.conf.

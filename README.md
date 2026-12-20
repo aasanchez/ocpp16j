@@ -1,10 +1,10 @@
 # ocpp16j
 
-[![CI](https://github.com/aasanchez/ocpp16j/actions/workflows/ci.yml/badge.svg)](https://github.com/aasanchez/ocpp16j/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/aasanchez/ocpp16j.svg)](https://pkg.go.dev/github.com/aasanchez/ocpp16j)
-[![Go Report Card](https://goreportcard.com/badge/github.com/aasanchez/ocpp16j)](https://goreportcard.com/report/github.com/aasanchez/ocpp16j)
-[![codecov](https://codecov.io/gh/aasanchez/ocpp16j/branch/main/graph/badge.svg)](https://codecov.io/gh/aasanchez/ocpp16j)
-[![Go version](https://img.shields.io/github/go-mod/go-version/aasanchez/ocpp16j?logo=go)](#requirements)
+[![CI](https://github.com/evcorehq/ocpp16j/actions/workflows/ci.yml/badge.svg)](https://github.com/evcorehq/ocpp16j/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/evcorehq/ocpp16j.svg)](https://pkg.go.dev/github.com/evcorehq/ocpp16j)
+[![Go Report Card](https://goreportcard.com/badge/github.com/evcorehq/ocpp16j)](https://goreportcard.com/report/github.com/evcorehq/ocpp16j)
+[![codecov](https://codecov.io/gh/evcorehq/ocpp16j/branch/main/graph/badge.svg)](https://codecov.io/gh/evcorehq/ocpp16j)
+[![Go version](https://img.shields.io/github/go-mod/go-version/evcorehq/ocpp16j?logo=go)](#requirements)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A Go implementation of OCPP-J 1.6, the JSON encoding of the Open Charge Point
@@ -24,9 +24,9 @@ library of the part that states it:
 
 | Library | Part of OCPP 1.6 |
 |---|---|
-| [`ocpp16types`](https://github.com/aasanchez/ocpp16types) | Edition 2, chapter 7, Types, and their rules |
-| [`ocpp16messages`](https://github.com/aasanchez/ocpp16messages) | Edition 2, chapter 6, Messages, and the rules of their fields |
-| [`ocpp16j`](https://github.com/aasanchez/ocpp16j) | OCPP-J 1.6: JSON encoding, message structures, schemas and `CallError` |
+| [`ocpp16types`](https://github.com/evcorehq/ocpp16types) | Edition 2, chapter 7, Types, and their rules |
+| [`ocpp16messages`](https://github.com/evcorehq/ocpp16messages) | Edition 2, chapter 6, Messages, and the rules of their fields |
+| [`ocpp16j`](https://github.com/evcorehq/ocpp16j) | OCPP-J 1.6: JSON encoding, message structures, schemas and `CallError` |
 
 Every library follows its spec with the published errata. Where the
 libraries and the spec disagree, the spec wins: open an issue.
@@ -58,8 +58,11 @@ Payload of all 28 Actions, built on `ocpp16messages` v1.1.0 and
 ## Installation
 
 ```bash
-go get github.com/aasanchez/ocpp16j
+go get github.com/evcorehq/ocpp16j
 ```
+
+Up to v1.0.0, the module path was `github.com/aasanchez/ocpp16j`. From
+v1.1.0 it is `github.com/evcorehq/ocpp16j`; the API is the same.
 
 ## Versioning
 
@@ -126,7 +129,7 @@ data, err := json.Marshal(callError)
 ### Decode and encode a Payload
 
 The Payload of a `Call` is the request (`Req`) of its Action, from
-[`ocpp16messages`](https://github.com/aasanchez/ocpp16messages). The
+[`ocpp16messages`](https://github.com/evcorehq/ocpp16messages). The
 application picks the type from the Action:
 
 ```go
@@ -187,7 +190,7 @@ fault, so a receiver can answer with a correct `CallError`:
 `Error()` never prints the rejected value, only its length; read the `Value`
 field where your application decides it is safe.
 
-The godoc on [pkg.go.dev](https://pkg.go.dev/github.com/aasanchez/ocpp16j)
+The godoc on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/ocpp16j)
 lists every function, type and error, with runnable examples.
 
 ## Design Principles
@@ -280,23 +283,23 @@ Card and Release.
 ## Documentation
 
 The godoc is the main documentation. Read it on
-[pkg.go.dev](https://pkg.go.dev/github.com/aasanchez/ocpp16j), or run a local
+[pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/ocpp16j), or run a local
 pkgsite server with `make pkgsite` and open
-`http://localhost:8080/github.com/aasanchez/ocpp16j`.
+`http://localhost:8080/github.com/evcorehq/ocpp16j`.
 
 Other sources:
 
 - [OCPP 1.6 and OCPP-J 1.6
   specifications](https://www.openchargealliance.org/protocols/ocpp-16/)
 - [`ocpp16messages`
-  documentation](https://pkg.go.dev/github.com/aasanchez/ocpp16messages)
+  documentation](https://pkg.go.dev/github.com/evcorehq/ocpp16messages)
 - [`ocpp16types`
-  documentation](https://pkg.go.dev/github.com/aasanchez/ocpp16types)
+  documentation](https://pkg.go.dev/github.com/evcorehq/ocpp16types)
 
 ## Security
 
 Report a vulnerability in private, with [GitHub private vulnerability
-reporting](https://github.com/aasanchez/ocpp16j/security). Do not open a
+reporting](https://github.com/evcorehq/ocpp16j/security). Do not open a
 public issue for it.
 
 The package never panics, logs or exits: a function reports each rule that

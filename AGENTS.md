@@ -15,10 +15,10 @@ nothing else:
 
 - The types of chapter 7 (Types) of OCPP 1.6 Edition 2, such as
   `CiString20Type`, `IdToken` and `ChargingProfile`, and their rules belong to
-  [`ocpp16types`](https://github.com/aasanchez/ocpp16types).
+  [`ocpp16types`](https://github.com/evcorehq/ocpp16types).
 - The messages of chapter 6 (Messages) and the rules of their fields, such as
   `connectorId >= 0`, belong to
-  [`ocpp16messages`](https://github.com/aasanchez/ocpp16messages).
+  [`ocpp16messages`](https://github.com/evcorehq/ocpp16messages).
 - WebSocket connections, timeouts, matching a `CallResult` to its `Call` and
   every other piece of workflow belong to the application.
 

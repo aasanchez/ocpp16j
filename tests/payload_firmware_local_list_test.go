@@ -3,13 +3,13 @@ package ocpp16j_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16j"
-	"github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
-	"github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
-	"github.com/aasanchez/ocpp16messages/getdiagnostics"
-	"github.com/aasanchez/ocpp16messages/getlocallistversion"
-	"github.com/aasanchez/ocpp16messages/sendlocallist"
-	"github.com/aasanchez/ocpp16messages/updatefirmware"
+	"github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/diagnosticsstatusnotification"
+	"github.com/evcorehq/ocpp16messages/firmwarestatusnotification"
+	"github.com/evcorehq/ocpp16messages/getdiagnostics"
+	"github.com/evcorehq/ocpp16messages/getlocallistversion"
+	"github.com/evcorehq/ocpp16messages/sendlocallist"
+	"github.com/evcorehq/ocpp16messages/updatefirmware"
 )
 
 // Payloads of the Firmware Management and Local Auth List Management

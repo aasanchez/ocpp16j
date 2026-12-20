@@ -3,13 +3,13 @@ package ocpp16j_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16j"
-	"github.com/aasanchez/ocpp16messages/cancelreservation"
-	"github.com/aasanchez/ocpp16messages/clearchargingprofile"
-	"github.com/aasanchez/ocpp16messages/getcompositeschedule"
-	"github.com/aasanchez/ocpp16messages/reservenow"
-	"github.com/aasanchez/ocpp16messages/setchargingprofile"
-	"github.com/aasanchez/ocpp16messages/triggermessage"
+	"github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/cancelreservation"
+	"github.com/evcorehq/ocpp16messages/clearchargingprofile"
+	"github.com/evcorehq/ocpp16messages/getcompositeschedule"
+	"github.com/evcorehq/ocpp16messages/reservenow"
+	"github.com/evcorehq/ocpp16messages/setchargingprofile"
+	"github.com/evcorehq/ocpp16messages/triggermessage"
 )
 
 // Payloads of the Reservation, Smart Charging and Remote Trigger Actions,

@@ -3,8 +3,8 @@ package ocpp16j
 import (
 	"encoding/json"
 
-	"github.com/aasanchez/ocpp16messages/getcompositeschedule"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/getcompositeschedule"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // Sections of GetCompositeSchedule.req and GetCompositeSchedule.conf.

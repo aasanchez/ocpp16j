@@ -5,12 +5,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aasanchez/ocpp16j"
-	"github.com/aasanchez/ocpp16messages/authorize"
-	"github.com/aasanchez/ocpp16messages/bootnotification"
-	"github.com/aasanchez/ocpp16messages/heartbeat"
-	"github.com/aasanchez/ocpp16messages/metervalues"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/authorize"
+	"github.com/evcorehq/ocpp16messages/bootnotification"
+	"github.com/evcorehq/ocpp16messages/heartbeat"
+	"github.com/evcorehq/ocpp16messages/metervalues"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // Payloads that the generic tests use.
