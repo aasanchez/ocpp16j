@@ -19,7 +19,7 @@ with the section names of Conventional Changelog. The project follows
   checks the level of each test file. New `make` targets: `check`,
   `test-unit`, `test-functional`, `test-integration`, `test-coverage-html`,
   `lint-levels`. `make test-all` is gone; `make test` replaces it. No API
-  change.
+  change. ([#42])
 
 ## [1.1.0] - 2026-12-20
 
@@ -217,3 +217,4 @@ below says how to upgrade.
 [#35]: https://github.com/evcorehq/ocpp16j/pull/35
 [#36]: https://github.com/evcorehq/ocpp16j/pull/36
 [#41]: https://github.com/evcorehq/ocpp16j/pull/41
+[#42]: https://github.com/evcorehq/ocpp16j/pull/42
