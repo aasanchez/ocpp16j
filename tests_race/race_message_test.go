@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/aasanchez/ocpp16j"
+	"github.com/evcorehq/ocpp16j"
 )
 
 const (

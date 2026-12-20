@@ -3,7 +3,7 @@ package ocpp16j
 import (
 	"encoding/json"
 
-	"github.com/aasanchez/ocpp16messages/getdiagnostics"
+	"github.com/evcorehq/ocpp16messages/getdiagnostics"
 )
 
 // Sections of GetDiagnostics.req and GetDiagnostics.conf.

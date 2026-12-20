@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/aasanchez/ocpp16j"
-	"github.com/aasanchez/ocpp16messages/metervalues"
-	"github.com/aasanchez/ocpp16messages/setchargingprofile"
+	"github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/metervalues"
+	"github.com/evcorehq/ocpp16messages/setchargingprofile"
 )
 
 const (

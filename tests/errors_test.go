@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aasanchez/ocpp16j"
+	"github.com/evcorehq/ocpp16j"
 )
 
 func TestValidationError_Error(t *testing.T) {

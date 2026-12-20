@@ -3,7 +3,7 @@ package ocpp16j
 import (
 	"encoding/json"
 
-	"github.com/aasanchez/ocpp16messages/updatefirmware"
+	"github.com/evcorehq/ocpp16messages/updatefirmware"
 )
 
 // Sections of UpdateFirmware.req and UpdateFirmware.conf.

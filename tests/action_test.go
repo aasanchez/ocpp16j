@@ -3,7 +3,7 @@ package ocpp16j_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16j"
+	"github.com/evcorehq/ocpp16j"
 )
 
 // allActions returns the 28 Actions of OCPP 1.6.

@@ -4,15 +4,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aasanchez/ocpp16j"
-	"github.com/aasanchez/ocpp16messages/changeavailability"
-	"github.com/aasanchez/ocpp16messages/changeconfiguration"
-	"github.com/aasanchez/ocpp16messages/clearcache"
-	"github.com/aasanchez/ocpp16messages/getconfiguration"
-	"github.com/aasanchez/ocpp16messages/remotestarttransaction"
-	"github.com/aasanchez/ocpp16messages/remotestoptransaction"
-	"github.com/aasanchez/ocpp16messages/reset"
-	"github.com/aasanchez/ocpp16messages/unlockconnector"
+	"github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/changeavailability"
+	"github.com/evcorehq/ocpp16messages/changeconfiguration"
+	"github.com/evcorehq/ocpp16messages/clearcache"
+	"github.com/evcorehq/ocpp16messages/getconfiguration"
+	"github.com/evcorehq/ocpp16messages/remotestarttransaction"
+	"github.com/evcorehq/ocpp16messages/remotestoptransaction"
+	"github.com/evcorehq/ocpp16messages/reset"
+	"github.com/evcorehq/ocpp16messages/unlockconnector"
 )
 
 // Payloads of the core Actions that the Central System sends, each with

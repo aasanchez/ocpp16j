@@ -3,8 +3,8 @@ package ocpp16j
 import (
 	"encoding/json"
 
-	dsn "github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
-	types "github.com/aasanchez/ocpp16types"
+	dsn "github.com/evcorehq/ocpp16messages/diagnosticsstatusnotification"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // Sections of DiagnosticsStatusNotification.req and

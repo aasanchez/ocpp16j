@@ -8,6 +8,22 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
+This release moves the module to the `evcorehq` GitHub organization. It
+needs `ocpp16messages` v1.3.0 and `ocpp16types` v1.2.0, the first releases
+at their new paths. The API of v1.0.0 is unchanged.
+
+### Build System
+
+- The module path is now `github.com/evcorehq/ocpp16j`. It was
+  `github.com/aasanchez/ocpp16j`. The module now requires
+  `github.com/evcorehq/ocpp16messages` v1.3.0 and
+  `github.com/evcorehq/ocpp16types` v1.2.0. To upgrade, replace the old
+  paths with the new ones in your imports and run `go get
+  github.com/evcorehq/ocpp16j@v1.1.0`. Versions up to v1.0.0 stay
+  available at the old path. ([#41])
+
 ## [1.0.0] - 2026-11-30
 
 The first stable release. It follows OCPP-J 1.6 with errata v1.0, and
@@ -168,21 +184,23 @@ below says how to upgrade.
 
 - First release.
 
-[Unreleased]: https://github.com/aasanchez/ocpp16j/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/aasanchez/ocpp16j/compare/v0.2.0...v1.0.0
-[0.2.0]: https://github.com/aasanchez/ocpp16j/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/aasanchez/ocpp16j/compare/v0.0.1...v0.1.0
-[0.0.1]: https://github.com/aasanchez/ocpp16j/releases/tag/v0.0.1
-[#23]: https://github.com/aasanchez/ocpp16j/pull/23
-[#24]: https://github.com/aasanchez/ocpp16j/pull/24
-[#25]: https://github.com/aasanchez/ocpp16j/pull/25
-[#26]: https://github.com/aasanchez/ocpp16j/pull/26
-[#27]: https://github.com/aasanchez/ocpp16j/pull/27
-[#28]: https://github.com/aasanchez/ocpp16j/pull/28
-[#29]: https://github.com/aasanchez/ocpp16j/pull/29
-[#30]: https://github.com/aasanchez/ocpp16j/pull/30
-[#31]: https://github.com/aasanchez/ocpp16j/pull/31
-[#32]: https://github.com/aasanchez/ocpp16j/pull/32
-[#34]: https://github.com/aasanchez/ocpp16j/pull/34
-[#35]: https://github.com/aasanchez/ocpp16j/pull/35
-[#36]: https://github.com/aasanchez/ocpp16j/pull/36
+[Unreleased]: https://github.com/evcorehq/ocpp16j/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/evcorehq/ocpp16j/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/evcorehq/ocpp16j/compare/v0.2.0...v1.0.0
+[0.2.0]: https://github.com/evcorehq/ocpp16j/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/evcorehq/ocpp16j/compare/v0.0.1...v0.1.0
+[0.0.1]: https://github.com/evcorehq/ocpp16j/releases/tag/v0.0.1
+[#23]: https://github.com/evcorehq/ocpp16j/pull/23
+[#24]: https://github.com/evcorehq/ocpp16j/pull/24
+[#25]: https://github.com/evcorehq/ocpp16j/pull/25
+[#26]: https://github.com/evcorehq/ocpp16j/pull/26
+[#27]: https://github.com/evcorehq/ocpp16j/pull/27
+[#28]: https://github.com/evcorehq/ocpp16j/pull/28
+[#29]: https://github.com/evcorehq/ocpp16j/pull/29
+[#30]: https://github.com/evcorehq/ocpp16j/pull/30
+[#31]: https://github.com/evcorehq/ocpp16j/pull/31
+[#32]: https://github.com/evcorehq/ocpp16j/pull/32
+[#34]: https://github.com/evcorehq/ocpp16j/pull/34
+[#35]: https://github.com/evcorehq/ocpp16j/pull/35
+[#36]: https://github.com/evcorehq/ocpp16j/pull/36
+[#41]: https://github.com/evcorehq/ocpp16j/pull/41

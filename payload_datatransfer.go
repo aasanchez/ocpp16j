@@ -3,8 +3,8 @@ package ocpp16j
 import (
 	"encoding/json"
 
-	"github.com/aasanchez/ocpp16messages/datatransfer"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/datatransfer"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // Sections of DataTransfer.req and DataTransfer.conf.

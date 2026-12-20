@@ -3,7 +3,7 @@ package ocpp16j
 import (
 	"encoding/json"
 
-	types "github.com/aasanchez/ocpp16types"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // Sections of OCPP 1.6 chapter 7 for the classes that a Payload holds.

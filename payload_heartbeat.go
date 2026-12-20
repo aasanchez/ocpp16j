@@ -3,7 +3,7 @@ package ocpp16j
 import (
 	"encoding/json"
 
-	"github.com/aasanchez/ocpp16messages/heartbeat"
+	"github.com/evcorehq/ocpp16messages/heartbeat"
 )
 
 // Sections of Heartbeat.req and Heartbeat.conf.

@@ -3,7 +3,7 @@ package ocpp16j
 import (
 	"encoding/json"
 
-	"github.com/aasanchez/ocpp16messages/remotestoptransaction"
+	"github.com/evcorehq/ocpp16messages/remotestoptransaction"
 )
 
 // Sections of RemoteStopTransaction.req and RemoteStopTransaction.conf.

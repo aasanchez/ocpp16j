@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"testing"
 
-	types "github.com/aasanchez/ocpp16types"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 func TestDecodeTarget_notPayload(t *testing.T) {

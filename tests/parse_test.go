@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aasanchez/ocpp16j"
+	"github.com/evcorehq/ocpp16j"
 )
 
 // specCall is the BootNotification example of section 4.2.1, as printed.

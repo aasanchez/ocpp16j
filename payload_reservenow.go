@@ -3,8 +3,8 @@ package ocpp16j
 import (
 	"encoding/json"
 
-	"github.com/aasanchez/ocpp16messages/reservenow"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/reservenow"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // Sections of ReserveNow.req and ReserveNow.conf.

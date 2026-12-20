@@ -3,8 +3,8 @@ package ocpp16j
 import (
 	"encoding/json"
 
-	"github.com/aasanchez/ocpp16messages/changeconfiguration"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/changeconfiguration"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // Sections of ChangeConfiguration.req and ChangeConfiguration.conf.

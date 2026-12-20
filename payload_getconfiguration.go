@@ -3,8 +3,8 @@ package ocpp16j
 import (
 	"encoding/json"
 
-	"github.com/aasanchez/ocpp16messages/getconfiguration"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/getconfiguration"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // Sections of GetConfiguration.req and GetConfiguration.conf.

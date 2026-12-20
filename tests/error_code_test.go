@@ -3,7 +3,7 @@ package ocpp16j_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16j"
+	"github.com/evcorehq/ocpp16j"
 )
 
 // allErrorCodes returns the ErrorCodes of Table 7, in the order of the

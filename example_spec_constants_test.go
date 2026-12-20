@@ -3,7 +3,7 @@ package ocpp16j_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16j"
+	"github.com/evcorehq/ocpp16j"
 )
 
 // WebSocketSubprotocol is the value of the Sec-WebSocket-Protocol header

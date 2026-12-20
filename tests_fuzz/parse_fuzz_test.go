@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aasanchez/ocpp16j"
+	"github.com/evcorehq/ocpp16j"
 )
 
 // tooLongUniqueId is one character more than Table 3 allows.

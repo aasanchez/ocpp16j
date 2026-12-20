@@ -3,7 +3,7 @@ package ocpp16j
 import (
 	"encoding/json"
 
-	"github.com/aasanchez/ocpp16messages/starttransaction"
+	"github.com/evcorehq/ocpp16messages/starttransaction"
 )
 
 // Sections of StartTransaction.req and StartTransaction.conf.
