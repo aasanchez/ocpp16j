@@ -67,13 +67,17 @@ The `Makefile` is the same in `ocpp16types`, `ocpp16messages` and `ocpp16j`.
 
 | Command | What it does |
 | --- | --- |
-| `make test` | Unit tests with coverage (target: 100%) |
+| `make test` | Coverage run of every level, then the fuzzers |
+| `make check` | Lint, unit and functional tests, and build: what CI checks |
+| `make test-unit` | Unit tests only (`*_test.go`, `-tags=unit`) |
+| `make test-functional` | Functional tests only (`*_functional_test.go`, `-tags=functional`) |
+| `make test-race` | Every level with the race detector |
+| `make test-coverage` | Every level under `-race`, each package held to its floor (90%) |
 | `make test-example` | The `Example` functions |
-| `make test-race` | All tests with the race detector (build tag `race`) |
-| `make test-fuzz` | Fuzzers in `./tests_fuzz` (build tag `fuzz`) |
-| `make test-bench` | Benchmarks in `./tests_benchmark` (build tag `bench`), saved to `reports/bench.txt` |
-| `make test-all` | Lint and every test suite, as before a release |
-| `make lint` | golangci-lint and go vet, with the race, fuzz and bench build tags; go vet also with `GOARCH=386`. It fails on any finding |
+| `make test-fuzz` | Each fuzz target for `FUZZ_TIME` (default 5s) |
+| `make test-bench` | Benchmarks, saved to `reports/bench.txt` |
+| `make lint` | golangci-lint, go vet (also with `GOARCH=386`) and the test-levels check. It fails on any finding |
+| `make lint-levels` | The test-levels check alone (docs/testing.md section 4) |
 | `make lint-md` | markdownlint on every Markdown file, with `.markdownlint.json`. It fails on any finding |
 | `make format` | Format the code |
 | `make api-diff` | Exported API changes compared with `origin/main` |
@@ -86,10 +90,10 @@ The `Makefile` is the same in `ocpp16types`, `ocpp16messages` and `ocpp16j`.
   source is the repository `aasanchez/ocpp.md`: the OCPP-J part at the end of
   `OCPP16.md` (with errata v1.0 as notes), the PDF in `spec.d/` and the JSON
   schemas in `spec.d/schemas/json`. A copy of the schemas is in
-  `tests/testdata/schemas`; `tests/schema_conformance_test.go` checks every
+  `testdata/schemas`; `schema_conformance_functional_test.go` checks every
   payload codec against them. When the schemas change in `ocpp.md`, copy
   them again. The seeds of `FuzzDecodePayload` in
-  `tests_fuzz/seeds/payloads.json` are the payloads that the schema test
+  `testdata/seeds/payloads.json` are the payloads that the schema test
   builds; `TestSchemaConformance_fuzzSeeds` fails when they differ.
 - **First-class types.** A spec concept with a rule is its own Go type with
   a validating constructor, not a bare `string` or `int`.

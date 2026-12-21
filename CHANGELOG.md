@@ -8,6 +8,19 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Tests
+
+- Adopt the testing policy in [docs/testing.md](docs/testing.md): each test
+  file has one level (unit or functional) set by its name and build
+  constraint. The tests of `tests/`, `tests_fuzz/`, `tests_benchmark/` and
+  `tests_race/` move beside the code, without build tags, so plain
+  `go test ./...` runs every level, every fuzz seed and the race tests. CI
+  runs every level under `-race`, holds the package to 90% coverage and
+  checks the level of each test file. New `make` targets: `check`,
+  `test-unit`, `test-functional`, `test-integration`, `test-coverage-html`,
+  `lint-levels`. `make test-all` is gone; `make test` replaces it. No API
+  change. ([#42])
+
 ## [1.1.0] - 2026-12-20
 
 This release moves the module to the `evcorehq` GitHub organization. It
@@ -204,3 +217,4 @@ below says how to upgrade.
 [#35]: https://github.com/evcorehq/ocpp16j/pull/35
 [#36]: https://github.com/evcorehq/ocpp16j/pull/36
 [#41]: https://github.com/evcorehq/ocpp16j/pull/41
+[#42]: https://github.com/evcorehq/ocpp16j/pull/42
