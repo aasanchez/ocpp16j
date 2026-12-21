@@ -8,6 +8,12 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Build System
+
+- Add bats tests of the release scripts (`scripts/*.bats`, from the shared
+  template), the `make test-scripts` target and the CI job "Script tests",
+  which the required checks now include.
+
 ### Tests
 
 - Adopt the testing policy in [docs/testing.md](docs/testing.md): each test
