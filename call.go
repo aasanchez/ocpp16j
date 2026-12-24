@@ -36,7 +36,7 @@ type Call struct {
 // payload: "Null usually represents something undefined, which is not the
 // same as empty, and also {} is shorter."
 //
-// NewCall accepts any Action, also one that is not one of the 28 Actions of
+// NewCall accepts any Action, also one that is not one of the 39 Actions of
 // OCPP 1.6: see [Action.IsValid].
 func NewCall(
 	uniqueId UniqueId,

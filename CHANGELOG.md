@@ -20,6 +20,9 @@ with the section names of Conventional Changelog. The project follows
   `EncodePayload` read and write their messages. A fault cites its section as
   "OCPP 1.6 Security section 5.17". The tests check the codecs against the 22
   schemas of the whitepaper.
+- `ValidationError` has two new fields, `MessageType` and `UniqueId`. `Parse`
+  sets them on each fault of a message whose type it can read, so that an
+  application can answer a `Call` that has a fault with a `CallError`.
 
 ### Build System
 
