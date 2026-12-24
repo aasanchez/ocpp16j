@@ -195,3 +195,44 @@ func TestPayload_signedUpdateFirmware(t *testing.T) {
 		"firmware", ocpp16j.ErrorCodeTypeConstraintViolation,
 	)
 }
+
+func TestPayload_securityZeroRequests(t *testing.T) {
+	t.Parallel()
+
+	// No constructor returns the zero value of these messages, so
+	// EncodePayload reports the first required field.
+	for field, err := range map[string]error{
+		"certificateHashData.hashAlgorithm": encodeErr(
+			t, deletecertificate.Req{},
+		),
+		"requestedMessage": encodeErr(t, extendedtriggermessage.Req{}),
+		"certificateType":  encodeErr(t, getinstalledcertificateids.Req{}),
+		"logType":          encodeErr(t, getlog.Req{}),
+	} {
+		faults := payloadErrors(t, err)
+		if faults[firstFault].Field != field {
+			t.Errorf("got field %q, want %q", faults[firstFault].Field, field)
+		}
+	}
+
+	checkPayloadError(
+		t, encodeErr(t, installcertificate.Req{}), "certificateType",
+		ocpp16j.ErrorCodeOccurenceConstraintViolation,
+	)
+}
+
+func TestPayload_securityZeroStatuses(t *testing.T) {
+	t.Parallel()
+
+	for _, err := range []error{
+		encodeErr(t, getinstalledcertificateids.Conf{}),
+		encodeErr(t, getlog.Conf{}),
+		encodeErr(t, logstatusnotification.Req{}),
+		encodeErr(t, signedfirmwarestatusnotification.Req{}),
+	} {
+		checkPayloadError(
+			t, err, fieldStatus,
+			ocpp16j.ErrorCodeOccurenceConstraintViolation,
+		)
+	}
+}

@@ -60,17 +60,7 @@ func encodeSecurityEventNotification(
 ) (json.RawMessage, bool, error) {
 	switch value := value.(type) {
 	case sen.Req:
-		_, buildErr := sen.NewReq(sen.ReqFields{
-			Type:      value.Type(),
-			Timestamp: value.Timestamp(),
-			TechInfo:  value.TechInfo(),
-		})
-
-		checkErr := checkBuild(sectionSecurityEventNotificationReq, buildErr)
-		if checkErr != nil {
-			return nil, true, checkErr
-		}
-
+		// Every Req, the zero value included, meets the rules.
 		data, err := marshalPayload(securityEventNotificationReqJSON{
 			Type:      value.Type(),
 			Timestamp: value.Timestamp().String(),

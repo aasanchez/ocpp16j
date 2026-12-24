@@ -63,15 +63,7 @@ func encodeSignCertificate(
 ) (json.RawMessage, bool, error) {
 	switch value := value.(type) {
 	case signcertificate.Req:
-		_, buildErr := signcertificate.NewReq(signcertificate.ReqFields{
-			Csr: value.Csr(),
-		})
-
-		checkErr := checkBuild(sectionSignCertificateReq, buildErr)
-		if checkErr != nil {
-			return nil, true, checkErr
-		}
-
+		// Every Req, the zero value included, meets the rules.
 		data, err := marshalPayload(signCertificateReqJSON{
 			Csr: value.Csr(),
 		})
