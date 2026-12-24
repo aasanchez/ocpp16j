@@ -8,6 +8,19 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Features
+
+- Add the 11 Actions of the Security Whitepaper ("Improved security for OCPP
+  1.6-J", Edition 4): `ActionCertificateSigned`, `ActionDeleteCertificate`,
+  `ActionExtendedTriggerMessage`, `ActionGetInstalledCertificateIds`,
+  `ActionGetLog`, `ActionInstallCertificate`, `ActionLogStatusNotification`,
+  `ActionSecurityEventNotification`, `ActionSignCertificate`,
+  `ActionSignedFirmwareStatusNotification` and `ActionSignedUpdateFirmware`.
+  `Action.IsValid` returns true for them, and `DecodePayload` and
+  `EncodePayload` read and write their messages. A fault cites its section as
+  "OCPP 1.6 Security section 5.17". The tests check the codecs against the 22
+  schemas of the whitepaper.
+
 ### Build System
 
 - Add bats tests of the release scripts (`scripts/*.bats`, from the shared

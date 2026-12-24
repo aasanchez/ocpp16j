@@ -24,8 +24,8 @@ library of the part that states it:
 
 | Library | Part of OCPP 1.6 |
 |---|---|
-| [`ocpp16types`](https://github.com/evcorehq/ocpp16types) | Edition 2, chapter 7, Types, and their rules |
-| [`ocpp16messages`](https://github.com/evcorehq/ocpp16messages) | Edition 2, chapter 6, Messages, and the rules of their fields |
+| [`ocpp16types`](https://github.com/evcorehq/ocpp16types) | Edition 2, chapter 7, Types, and their rules; Security Whitepaper, chapter 6 |
+| [`ocpp16messages`](https://github.com/evcorehq/ocpp16messages) | Edition 2, chapter 6, Messages, and the rules of their fields; Security Whitepaper, chapter 5 |
 | [`ocpp16j`](https://github.com/evcorehq/ocpp16j) | OCPP-J 1.6: JSON encoding, message structures, schemas and `CallError` |
 
 Every library follows its spec with the published errata. Where the
@@ -46,9 +46,10 @@ libraries and the spec disagree, the spec wins: open an issue.
 - **Zero Panics** - All errors returned, never panicked
 - **Transport agnostic** - no WebSocket, no connection state, no workflow
 
-**Status:** Stable - v1.0.0. It covers OCPP-J 1.6 with errata v1.0 and the
-Payload of all 28 Actions, built on `ocpp16messages` v1.1.0 and
-`ocpp16types` v1.0.1. [CHANGELOG.md](CHANGELOG.md) lists each change.
+**Status:** Stable - v1.1.0. It covers OCPP-J 1.6 with errata v1.0 and the
+Payload of all 39 Actions (28 of Edition 2 and 11 of the Security
+Whitepaper), built on `ocpp16messages` v1.3.0 and `ocpp16types` v1.2.0.
+[CHANGELOG.md](CHANGELOG.md) lists each change.
 
 ## Requirements
 
@@ -212,14 +213,14 @@ lists every function, type and error, with runnable examples.
 | 4.1.3 Message Type Numbers 2, 3 and 4 (Table 2) | Checked by `Parse` (`ErrUnsupportedMessageType`) |
 | 4.1.4 Message ID: a string of at most 36 characters (Table 3) | Checked by `Parse` and `NewUniqueId` |
 | 4.1.4 Message ID unique per connection, equal in the response | Not checked: needs the connection state |
-| 4.2.1 Call: 4 elements, Action a string, Payload a JSON object or null (Table 4) | Checked by `Parse` and `NewCall`; `Action.IsValid` for the 28 Actions |
+| 4.2.1 Call: 4 elements, Action a string, Payload a JSON object or null (Table 4) | Checked by `Parse` and `NewCall`; `Action.IsValid` for the 39 Actions |
 | 4.2.2 CallResult: 3 elements, Payload a JSON object or null (Table 5) | Checked by `Parse` and `NewCallResult` |
 | 4.2.3 CallError: 5 elements, ErrorCode of Table 7, errorDescription a string, errorDetails a JSON object (Table 6) | Checked by `Parse` and `NewCallError` |
-| 4.2.1, 4.2.2 Payload fields, JSON types and required fields of each message, no extra fields (errata 3.1) | `DecodePayload` and `EncodePayload`, for all 28 Actions |
+| 4.2.1, 4.2.2 Payload fields, JSON types and required fields of each message, no extra fields (errata 3.1) | `DecodePayload` and `EncodePayload`, for all 39 Actions, those of the Security Whitepaper included |
 | Table 7 ErrorCode of each Payload fault | `*PayloadError` |
 | Errata 2.1 (Celcius), 2.2 (idTagInfo of SendLocalList), 2.3 and 2.4 (interval, retries and retryInterval are integers), 2.5 (StopTransaction reason is optional) | `DecodePayload` and `EncodePayload` |
 | 3.1.2 WebSocket subprotocol name `ocpp1.6` (Table 1) | `WebSocketSubprotocol` |
-| 4.2.4 Payload schemas (errata 3.6) | `DecodePayload` and `EncodePayload` are tested against the 56 official schemas in `testdata/schemas` |
+| 4.2.4 Payload schemas (errata 3.6) | `DecodePayload` and `EncodePayload` are tested against the 56 official schemas and the 22 schemas of the Security Whitepaper in `testdata/schemas` |
 | 7 Configuration keys WebSocketPingInterval (Table 8) and AuthorizationKey (errata 3.10) | `KeyWebSocketPingInterval`, `KeyAuthorizationKey`; values not checked |
 
 ## Development

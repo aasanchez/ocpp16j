@@ -17,25 +17,36 @@ import (
 	"github.com/evcorehq/ocpp16messages/authorize"
 	"github.com/evcorehq/ocpp16messages/bootnotification"
 	"github.com/evcorehq/ocpp16messages/cancelreservation"
+	"github.com/evcorehq/ocpp16messages/certificatesigned"
 	"github.com/evcorehq/ocpp16messages/changeavailability"
 	"github.com/evcorehq/ocpp16messages/changeconfiguration"
 	"github.com/evcorehq/ocpp16messages/clearcache"
 	"github.com/evcorehq/ocpp16messages/clearchargingprofile"
 	"github.com/evcorehq/ocpp16messages/datatransfer"
+	"github.com/evcorehq/ocpp16messages/deletecertificate"
 	"github.com/evcorehq/ocpp16messages/diagnosticsstatusnotification"
+	"github.com/evcorehq/ocpp16messages/extendedtriggermessage"
 	"github.com/evcorehq/ocpp16messages/firmwarestatusnotification"
 	"github.com/evcorehq/ocpp16messages/getcompositeschedule"
 	"github.com/evcorehq/ocpp16messages/getconfiguration"
 	"github.com/evcorehq/ocpp16messages/getdiagnostics"
+	"github.com/evcorehq/ocpp16messages/getinstalledcertificateids"
 	"github.com/evcorehq/ocpp16messages/getlocallistversion"
+	"github.com/evcorehq/ocpp16messages/getlog"
 	"github.com/evcorehq/ocpp16messages/heartbeat"
+	"github.com/evcorehq/ocpp16messages/installcertificate"
+	"github.com/evcorehq/ocpp16messages/logstatusnotification"
 	"github.com/evcorehq/ocpp16messages/metervalues"
 	"github.com/evcorehq/ocpp16messages/remotestarttransaction"
 	"github.com/evcorehq/ocpp16messages/remotestoptransaction"
 	"github.com/evcorehq/ocpp16messages/reservenow"
 	"github.com/evcorehq/ocpp16messages/reset"
+	"github.com/evcorehq/ocpp16messages/securityeventnotification"
 	"github.com/evcorehq/ocpp16messages/sendlocallist"
 	"github.com/evcorehq/ocpp16messages/setchargingprofile"
+	"github.com/evcorehq/ocpp16messages/signcertificate"
+	"github.com/evcorehq/ocpp16messages/signedfirmwarestatusnotification"
+	"github.com/evcorehq/ocpp16messages/signedupdatefirmware"
 	"github.com/evcorehq/ocpp16messages/starttransaction"
 	"github.com/evcorehq/ocpp16messages/statusnotification"
 	"github.com/evcorehq/ocpp16messages/stoptransaction"
@@ -47,8 +58,8 @@ import (
 // The schema conformance tests check every codec against the official
 // OCPP-J 1.6 JSON schema of its message (OCPP-J 1.6 section 4.2.4, added by
 // errata v1.0 item 3.6). The schemas in testdata/schemas are the 56 draft-04
-// files of the 2019-12 edition, copied from spec.d/schemas/json of
-// github.com/aasanchez/ocpp.md.
+// files of the 2019-12 edition and the 22 draft-06 files of the Security
+// Whitepaper, Edition 4, copied from spec.d of github.com/aasanchez/ocpp.md.
 //
 // From each schema the tests build a payload with every field and a payload
 // with the required fields only, and check that DecodePayload accepts both
@@ -66,8 +77,10 @@ const (
 	// schemaExtension ends the file name of a schema.
 	schemaExtension = ".json"
 	// schemaCount is the number of schemas: a request and a confirmation
-	// for each of the 28 Actions.
-	schemaCount = 56
+	// for each of the 39 Actions.
+	schemaCount = 78
+	// definitionPrefix starts a $ref to a definition of the same schema.
+	definitionPrefix = "#/definitions/"
 	// unknownField is a field that no schema lists.
 	unknownField = "unknownField"
 	// notInEnum is a text that no enum of the schemas holds.
@@ -78,6 +91,9 @@ const (
 	schemaDateTime = "2026-11-30T12:00:00Z"
 	// schemaText is the text of a string field with no enum and no format.
 	schemaText = "x"
+	// schemaFiller fills a string up to its maxLength. It is a hexadecimal
+	// digit, so that it also suits the hashes of CertificateHashDataType.
+	schemaFiller = "a"
 	// schemaInteger and schemaFraction are the numbers of the generated
 	// payloads.
 	schemaInteger  = 1
@@ -102,9 +118,12 @@ const (
 	schemaFirstItem = "[0]"
 )
 
-// schema is the part of a draft-04 JSON schema that the official OCPP-J 1.6
-// schemas use.
+// schema is the part of a JSON schema that the official OCPP-J 1.6 schemas
+// use.
 type schema struct {
+	Ref         string             `json:"$ref"`
+	Definitions map[string]*schema `json:"definitions"`
+
 	Type       string             `json:"type"`
 	Properties map[string]*schema `json:"properties"`
 	Required   []string           `json:"required"`
@@ -128,6 +147,11 @@ func fieldValues() map[string]any {
 		// Section 7.8, errata v4.0 item 3.56: recurrencyKind is used only when
 		// chargingProfileKind is Recurring.
 		"chargingProfileKind": "Recurring",
+		// Security Whitepaper, section 6.1: the hashes and the serial number
+		// of CertificateHashDataType are hexadecimal.
+		"issuerNameHash": "a1",
+		"issuerKeyHash":  "b2",
+		"serialNumber":   "c3",
 	}
 }
 
@@ -158,6 +182,7 @@ func schemaCodecs() map[string]schemaCodec {
 
 	addChargePointMessages(add)
 	addCentralSystemMessages(add)
+	addSecurityMessages(add)
 
 	return codecs
 }
@@ -270,6 +295,43 @@ func addCentralSystemMessages(add addMessage) {
 	add("UpdateFirmware",
 		messageFor[updatefirmware.Req](),
 		messageFor[updatefirmware.Conf]())
+}
+
+// addSecurityMessages adds the Actions of the Security Whitepaper, chapter 5.
+func addSecurityMessages(add addMessage) {
+	add("CertificateSigned",
+		messageFor[certificatesigned.Req](),
+		messageFor[certificatesigned.Conf]())
+	add("DeleteCertificate",
+		messageFor[deletecertificate.Req](),
+		messageFor[deletecertificate.Conf]())
+	add("ExtendedTriggerMessage",
+		messageFor[extendedtriggermessage.Req](),
+		messageFor[extendedtriggermessage.Conf]())
+	add("GetInstalledCertificateIds",
+		messageFor[getinstalledcertificateids.Req](),
+		messageFor[getinstalledcertificateids.Conf]())
+	add("GetLog",
+		messageFor[getlog.Req](),
+		messageFor[getlog.Conf]())
+	add("InstallCertificate",
+		messageFor[installcertificate.Req](),
+		messageFor[installcertificate.Conf]())
+	add("LogStatusNotification",
+		messageFor[logstatusnotification.Req](),
+		messageFor[logstatusnotification.Conf]())
+	add("SecurityEventNotification",
+		messageFor[securityeventnotification.Req](),
+		messageFor[securityeventnotification.Conf]())
+	add("SignCertificate",
+		messageFor[signcertificate.Req](),
+		messageFor[signcertificate.Conf]())
+	add("SignedFirmwareStatusNotification",
+		messageFor[signedfirmwarestatusnotification.Req](),
+		messageFor[signedfirmwarestatusnotification.Conf]())
+	add("SignedUpdateFirmware",
+		messageFor[signedupdatefirmware.Req](),
+		messageFor[signedupdatefirmware.Conf]())
 }
 
 // fieldSet chooses the fields of a generated payload.
@@ -519,10 +581,10 @@ func checkString(t *testing.T, codec schemaCodec, root *schema, item field) {
 	}
 
 	if rules.MaxLength != nil {
-		longest := strings.Repeat(schemaText, *rules.MaxLength)
+		longest := strings.Repeat(schemaFiller, *rules.MaxLength)
 		expectAccepted(t, codec, root, setValue(path, longest))
 		expectFault(
-			t, codec, root, setValue(path, longest+schemaText),
+			t, codec, root, setValue(path, longest+schemaFiller),
 			path, ocpp16j.ErrorCodePropertyConstraintViolation,
 		)
 	}
@@ -767,7 +829,24 @@ func loadSchema(t *testing.T, name string) *schema {
 		t.Fatal(err)
 	}
 
-	return &result
+	return resolve(&result, result.Definitions)
+}
+
+// resolve returns the schema with each $ref replaced by its definition.
+func resolve(rules *schema, definitions map[string]*schema) *schema {
+	if name, isRef := strings.CutPrefix(rules.Ref, definitionPrefix); isRef {
+		return resolve(definitions[name], definitions)
+	}
+
+	for name, property := range rules.Properties {
+		rules.Properties[name] = resolve(property, definitions)
+	}
+
+	if rules.Items != nil {
+		rules.Items = resolve(rules.Items, definitions)
+	}
+
+	return rules
 }
 
 // marshal returns the JSON text of value.

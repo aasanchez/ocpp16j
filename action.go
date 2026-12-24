@@ -9,12 +9,14 @@ var _ fmt.Stringer = Action("")
 // action. This will be a case-sensitive string containing the same value as
 // the Action-field in SOAP-based messages, without the preceding slash."
 //
-// OCPP 1.6 has 28 Actions, one for each operation of chapters 4 and 5 of
-// OCPP 1.6 Edition 2. The constants below hold them. IsValid reports whether
-// a value is one of them.
+// OCPP 1.6 has 39 Actions: one for each of the 28 operations of chapters 4
+// and 5 of OCPP 1.6 Edition 2, and one for each of the 11 operations that the
+// Security Whitepaper ("Improved security for OCPP 1.6-J", Edition 4) adds.
+// The constants below hold them. IsValid reports whether a value is one of
+// them.
 //
 // [Parse] keeps the Action of a Call as received, also when it is not one of
-// the 28: Table 7 makes an unknown Action a reason for a [CallError] with
+// the 39: Table 7 makes an unknown Action a reason for a [CallError] with
 // [ErrorCodeNotImplemented] ("Requested Action is not known by receiver"),
 // and the application decides whether to send it. Use IsValid to find out.
 //
@@ -147,7 +149,62 @@ const (
 	ActionUpdateFirmware Action = "UpdateFirmware"
 )
 
-// IsValid reports whether the value is one of the 28 [Action] values of
+// [Action] values: the operations that the Security Whitepaper ("Improved
+// security for OCPP 1.6-J", Edition 4) adds to OCPP 1.6.
+const (
+	// ActionCertificateSigned is "CertificateSigned", sent by the Central
+	// System (Security Whitepaper; messages CertificateSigned.req, section
+	// 5.1, and CertificateSigned.conf, section 5.2).
+	ActionCertificateSigned Action = "CertificateSigned"
+	// ActionDeleteCertificate is "DeleteCertificate", sent by the Central
+	// System (Security Whitepaper; messages DeleteCertificate.req, section
+	// 5.3, and DeleteCertificate.conf, section 5.4).
+	ActionDeleteCertificate Action = "DeleteCertificate"
+	// ActionExtendedTriggerMessage is "ExtendedTriggerMessage", sent by the
+	// Central System (Security Whitepaper; messages
+	// ExtendedTriggerMessage.req, section 5.5, and
+	// ExtendedTriggerMessage.conf, section 5.6).
+	ActionExtendedTriggerMessage Action = "ExtendedTriggerMessage"
+	// ActionGetInstalledCertificateIds is "GetInstalledCertificateIds", sent
+	// by the Central System (Security Whitepaper; messages
+	// GetInstalledCertificateIds.req, section 5.7, and
+	// GetInstalledCertificateIds.conf, section 5.8).
+	//nolint:revive // The spec name, GetInstalledCertificateIds.req.
+	ActionGetInstalledCertificateIds Action = "GetInstalledCertificateIds"
+	// ActionGetLog is "GetLog", sent by the Central System (Security
+	// Whitepaper; messages GetLog.req, section 5.9, and GetLog.conf, section
+	// 5.10).
+	ActionGetLog Action = "GetLog"
+	// ActionInstallCertificate is "InstallCertificate", sent by the Central
+	// System (Security Whitepaper; messages InstallCertificate.req, section
+	// 5.11, and InstallCertificate.conf, section 5.12).
+	ActionInstallCertificate Action = "InstallCertificate"
+	// ActionLogStatusNotification is "LogStatusNotification", sent by the
+	// Charge Point (Security Whitepaper; messages LogStatusNotification.req,
+	// section 5.13, and LogStatusNotification.conf, section 5.14).
+	ActionLogStatusNotification Action = "LogStatusNotification"
+	// ActionSecurityEventNotification is "SecurityEventNotification", sent
+	// by the Charge Point (Security Whitepaper; messages
+	// SecurityEventNotification.req, section 5.15, and
+	// SecurityEventNotification.conf, section 5.16).
+	ActionSecurityEventNotification Action = "SecurityEventNotification"
+	// ActionSignCertificate is "SignCertificate", sent by the Charge Point
+	// (Security Whitepaper; messages SignCertificate.req, section 5.17, and
+	// SignCertificate.conf, section 5.18).
+	ActionSignCertificate Action = "SignCertificate"
+	// ActionSignedFirmwareStatusNotification is
+	// "SignedFirmwareStatusNotification", sent by the Charge Point (Security
+	// Whitepaper; messages SignedFirmwareStatusNotification.req, section
+	// 5.19, and SignedFirmwareStatusNotification.conf, section 5.20).
+	ActionSignedFirmwareStatusNotification Action = "SignedFirmwareStatusNotification"
+	// ActionSignedUpdateFirmware is "SignedUpdateFirmware", sent by the
+	// Central System (Security Whitepaper; messages
+	// SignedUpdateFirmware.req, section 5.21, and SignedUpdateFirmware.conf,
+	// section 5.22).
+	ActionSignedUpdateFirmware Action = "SignedUpdateFirmware"
+)
+
+// IsValid reports whether the value is one of the 39 [Action] values of
 // OCPP 1.6. The match is case-sensitive (OCPP-J 1.6, Table 4).
 func (a Action) IsValid() bool {
 	switch a {
@@ -178,7 +235,18 @@ func (a Action) IsValid() bool {
 		ActionStopTransaction,
 		ActionTriggerMessage,
 		ActionUnlockConnector,
-		ActionUpdateFirmware:
+		ActionUpdateFirmware,
+		ActionCertificateSigned,
+		ActionDeleteCertificate,
+		ActionExtendedTriggerMessage,
+		ActionGetInstalledCertificateIds,
+		ActionGetLog,
+		ActionInstallCertificate,
+		ActionLogStatusNotification,
+		ActionSecurityEventNotification,
+		ActionSignCertificate,
+		ActionSignedFirmwareStatusNotification,
+		ActionSignedUpdateFirmware:
 		return true
 	default:
 		return false

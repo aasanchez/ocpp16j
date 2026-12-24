@@ -102,7 +102,7 @@ func ExampleParse_unsupportedMessageType() {
 }
 
 // Table 7 answers an unknown Action with NotImplemented. Parse keeps the
-// Action, and Action.IsValid tells whether it is one of the 28 Actions of
+// Action, and Action.IsValid tells whether it is one of the 39 Actions of
 // OCPP 1.6.
 func ExampleParse_unknownAction() {
 	message, err := ocpp16j.Parse([]byte(`[2, "42", "Unknown", {}]`))

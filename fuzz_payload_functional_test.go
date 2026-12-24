@@ -21,7 +21,7 @@ const (
 	emptyObjectSeed = "{}"
 )
 
-// payloadSeeds holds, for each of the 56 messages, valid payloads built
+// payloadSeeds holds, for each of the 78 messages, valid payloads built
 // from its official OCPP-J 1.6 JSON schema: one with every field and one
 // with the required fields only. The key is the name of the schema.
 //
@@ -37,7 +37,7 @@ type payloadEntry struct {
 	check payloadChecker
 }
 
-// FuzzDecodePayload feeds random bytes to DecodePayload of each of the 56
+// FuzzDecodePayload feeds random bytes to DecodePayload of each of the 78
 // messages and verifies:
 //   - it never panics;
 //   - every error wraps [ocpp16j.ErrInvalidMessage] and holds a
@@ -138,7 +138,7 @@ func checkPayloadFault(t *testing.T, data []byte, err error) {
 	}
 }
 
-// payloadEntries returns the checkers of the 56 messages, sorted by name.
+// payloadEntries returns the checkers of the 78 messages, sorted by name.
 // The name of a request is the name of its Action; the name of a
 // confirmation adds the suffix Response.
 func payloadEntries() []payloadEntry {
@@ -153,6 +153,7 @@ func payloadEntries() []payloadEntry {
 
 	addChargePointMessages(add)
 	addCentralSystemMessages(add)
+	addSecurityMessages(add)
 
 	slices.SortFunc(entries, func(first, second payloadEntry) int {
 		return strings.Compare(first.name, second.name)

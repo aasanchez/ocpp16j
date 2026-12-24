@@ -21,8 +21,9 @@
 // The Payload of a Call is the request (Req) of its Action, and the
 // Payload of a CallResult is the confirmation (Conf) of the Action of the
 // Call it answers. The packages of github.com/evcorehq/ocpp16messages
-// define these messages (OCPP 1.6, chapter 6). [DecodePayload] reads a
-// Payload as one of them, and [EncodePayload] writes one as a Payload:
+// define these messages (OCPP 1.6, chapter 6, and the Security Whitepaper,
+// chapter 5). [DecodePayload] reads a Payload as one of them, and
+// [EncodePayload] writes one as a Payload:
 //
 //	req, err := ocpp16j.DecodePayload[bootnotification.Req](call.Payload())
 //
