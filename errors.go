@@ -73,6 +73,19 @@ type ValidationError struct {
 	Section string
 	// Err is [ErrInvalidMessage] or [ErrUnsupportedMessageType].
 	Err error
+
+	// MessageType is the type of the message that [Parse] rejected. It is 0
+	// when Parse could not read it, and for an error of a constructor.
+	//
+	// Section 4.2.3 defines the CallError as the answer to a Call only: for a
+	// fault in a CallResult or a CallError there is no answer to send.
+	MessageType MessageType
+	// UniqueId is the message ID of the message that [Parse] rejected, so
+	// that the application can answer a Call with a [CallError] that has the
+	// same message ID (section 4.1.4). It is nil when Parse could not read a
+	// valid message ID or a known MessageType, and for an error of a
+	// constructor.
+	UniqueId *UniqueId
 }
 
 // Error returns the error in the form
@@ -164,5 +177,8 @@ func invalid(field, value, rule, section string) *ValidationError {
 		Rule:    rule,
 		Section: section,
 		Err:     ErrInvalidMessage,
+
+		MessageType: unknownMessageType,
+		UniqueId:    nil,
 	}
 }
