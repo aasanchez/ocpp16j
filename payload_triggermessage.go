@@ -1,3 +1,4 @@
+//nolint:dupl // Two messages with the same shape, each with its own types.
 package ocpp16j
 
 import (

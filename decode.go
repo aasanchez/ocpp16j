@@ -16,6 +16,12 @@ import (
 const (
 	// ocppSection is the prefix of a section of OCPP 1.6.
 	ocppSection = "OCPP 1.6 section "
+	// securityPrefix starts a section of the Security Whitepaper, such as
+	// "Security 5.1", as ocpp16types and ocpp16messages write it.
+	securityPrefix = "Security "
+	// securitySection is the prefix of a section of the Security
+	// Whitepaper, which has its own section numbers.
+	securitySection = "OCPP 1.6 Security section "
 	// ojSection412 is the section of the UTF-8 and JSON rule.
 	ojSection412 = "OCPP-J 1.6 section 4.1.2"
 	// ojSection421 and ojSection422 state the Payload of a Call and of a
@@ -178,7 +184,7 @@ func (d *decoder) typesFaults(
 	for _, cause := range types.ValidationErrors(err) {
 		causeSection := section
 		if cause.Section != "" {
-			causeSection = ocppSection + cause.Section
+			causeSection = sectionName(cause.Section)
 		}
 
 		causeValue := value
@@ -195,6 +201,16 @@ func (d *decoder) typesFaults(
 			Err:       cause,
 		})
 	}
+}
+
+// sectionName returns the full name of section, a section of OCPP 1.6 such
+// as "6.1", or of the Security Whitepaper such as "Security 5.1".
+func sectionName(section string) string {
+	if number, found := strings.CutPrefix(section, securityPrefix); found {
+		return securitySection + number
+	}
+
+	return ocppSection + section
 }
 
 // joinPath returns the path of field inside the object at path.
@@ -258,7 +274,7 @@ func openPayload(
 	return &object{
 		dec:     dec,
 		path:    "",
-		section: ocppSection + section,
+		section: sectionName(section),
 		fields:  fields,
 	}, true
 }
@@ -283,7 +299,7 @@ func (obj *object) child(
 	return &object{
 		dec:     obj.dec,
 		path:    path,
-		section: ocppSection + section,
+		section: sectionName(section),
 		fields:  fields,
 	}, true
 }

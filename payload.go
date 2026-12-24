@@ -6,25 +6,36 @@ import (
 	"github.com/evcorehq/ocpp16messages/authorize"
 	"github.com/evcorehq/ocpp16messages/bootnotification"
 	"github.com/evcorehq/ocpp16messages/cancelreservation"
+	"github.com/evcorehq/ocpp16messages/certificatesigned"
 	"github.com/evcorehq/ocpp16messages/changeavailability"
 	"github.com/evcorehq/ocpp16messages/changeconfiguration"
 	"github.com/evcorehq/ocpp16messages/clearcache"
 	"github.com/evcorehq/ocpp16messages/clearchargingprofile"
 	"github.com/evcorehq/ocpp16messages/datatransfer"
+	"github.com/evcorehq/ocpp16messages/deletecertificate"
 	"github.com/evcorehq/ocpp16messages/diagnosticsstatusnotification"
+	"github.com/evcorehq/ocpp16messages/extendedtriggermessage"
 	"github.com/evcorehq/ocpp16messages/firmwarestatusnotification"
 	"github.com/evcorehq/ocpp16messages/getcompositeschedule"
 	"github.com/evcorehq/ocpp16messages/getconfiguration"
 	"github.com/evcorehq/ocpp16messages/getdiagnostics"
+	"github.com/evcorehq/ocpp16messages/getinstalledcertificateids"
 	"github.com/evcorehq/ocpp16messages/getlocallistversion"
+	"github.com/evcorehq/ocpp16messages/getlog"
 	"github.com/evcorehq/ocpp16messages/heartbeat"
+	"github.com/evcorehq/ocpp16messages/installcertificate"
+	"github.com/evcorehq/ocpp16messages/logstatusnotification"
 	"github.com/evcorehq/ocpp16messages/metervalues"
 	"github.com/evcorehq/ocpp16messages/remotestarttransaction"
 	"github.com/evcorehq/ocpp16messages/remotestoptransaction"
 	"github.com/evcorehq/ocpp16messages/reservenow"
 	"github.com/evcorehq/ocpp16messages/reset"
+	"github.com/evcorehq/ocpp16messages/securityeventnotification"
 	"github.com/evcorehq/ocpp16messages/sendlocallist"
 	"github.com/evcorehq/ocpp16messages/setchargingprofile"
+	"github.com/evcorehq/ocpp16messages/signcertificate"
+	"github.com/evcorehq/ocpp16messages/signedfirmwarestatusnotification"
+	"github.com/evcorehq/ocpp16messages/signedupdatefirmware"
 	"github.com/evcorehq/ocpp16messages/starttransaction"
 	"github.com/evcorehq/ocpp16messages/statusnotification"
 	"github.com/evcorehq/ocpp16messages/stoptransaction"
@@ -36,7 +47,8 @@ import (
 // Payload is the set of OCPP 1.6 messages that [DecodePayload] and
 // [EncodePayload] read and write: the request (Req) and the confirmation
 // (Conf) of each Action, as the packages of
-// github.com/evcorehq/ocpp16messages define them (chapter 6).
+// github.com/evcorehq/ocpp16messages define them (chapter 6 of OCPP 1.6
+// Edition 2, and chapter 5 of the Security Whitepaper).
 //
 // The Payload of a [Call] is the Req of its Action, and the Payload of a
 // [CallResult] is the Conf of the Action of the Call it answers.
@@ -96,7 +108,29 @@ type Payload interface {
 		unlockconnector.Req |
 		unlockconnector.Conf |
 		updatefirmware.Req |
-		updatefirmware.Conf
+		updatefirmware.Conf |
+		certificatesigned.Req |
+		certificatesigned.Conf |
+		deletecertificate.Req |
+		deletecertificate.Conf |
+		extendedtriggermessage.Req |
+		extendedtriggermessage.Conf |
+		getinstalledcertificateids.Req |
+		getinstalledcertificateids.Conf |
+		getlog.Req |
+		getlog.Conf |
+		installcertificate.Req |
+		installcertificate.Conf |
+		logstatusnotification.Req |
+		logstatusnotification.Conf |
+		securityeventnotification.Req |
+		securityeventnotification.Conf |
+		signcertificate.Req |
+		signcertificate.Conf |
+		signedfirmwarestatusnotification.Req |
+		signedfirmwarestatusnotification.Conf |
+		signedupdatefirmware.Req |
+		signedupdatefirmware.Conf
 }
 
 // DecodePayload returns the OCPP 1.6 message P in payload, the JSON text of
@@ -112,7 +146,8 @@ type Payload interface {
 //	}
 //
 // DecodePayload checks the Payload against the message definition of
-// chapter 6 and the types of chapter 7, with errata v1.0 of OCPP-J 1.6:
+// chapter 6 and the types of chapter 7, or those of chapters 5 and 6 of the
+// Security Whitepaper, with errata v1.0 of OCPP-J 1.6:
 //   - The Payload is valid JSON encoded with UTF-8, and a JSON object or
 //     null (section 4.1.2, Tables 4 and 5). null is a Payload with no
 //     fields.
@@ -145,7 +180,7 @@ func DecodePayload[P Payload](payload json.RawMessage) (P, error) {
 
 // EncodePayload returns the JSON text of the OCPP 1.6 message payload, to
 // use as the Payload of [NewCall] or [NewCallResult]. It writes the fields
-// in the order of the tables of chapter 6, leaves out each optional field
+// in the order of the tables of the spec, leaves out each optional field
 // that is not set, and writes "{}" for a message with no fields (Tables 4
 // and 5). It writes the unit Celsius with the spelling of the spec
 // (errata v1.0, item 2.1).
@@ -197,6 +232,17 @@ func decodeTarget(target any, payload json.RawMessage) error {
 		decodeTriggerMessage,
 		decodeUnlockConnector,
 		decodeUpdateFirmware,
+		decodeCertificateSigned,
+		decodeDeleteCertificate,
+		decodeExtendedTriggerMessage,
+		decodeGetInstalledCertificateIDs,
+		decodeGetLog,
+		decodeInstallCertificate,
+		decodeLogStatusNotification,
+		decodeSecurityEventNotification,
+		decodeSignCertificate,
+		decodeSignedFirmwareStatusNotification,
+		decodeSignedUpdateFirmware,
 	} {
 		if handled, err := decode(target, payload); handled {
 			return err
@@ -237,6 +283,17 @@ func encodeValue(value any) (json.RawMessage, error) {
 		encodeTriggerMessage,
 		encodeUnlockConnector,
 		encodeUpdateFirmware,
+		encodeCertificateSigned,
+		encodeDeleteCertificate,
+		encodeExtendedTriggerMessage,
+		encodeGetInstalledCertificateIDs,
+		encodeGetLog,
+		encodeInstallCertificate,
+		encodeLogStatusNotification,
+		encodeSecurityEventNotification,
+		encodeSignCertificate,
+		encodeSignedFirmwareStatusNotification,
+		encodeSignedUpdateFirmware,
 	} {
 		if data, handled, err := encode(value); handled {
 			return data, err
@@ -305,7 +362,7 @@ func checkBuild(section string, err error) error {
 	}
 
 	dec := &decoder{errs: nil}
-	dec.buildFaults("", ocppSection+section, err)
+	dec.buildFaults("", sectionName(section), err)
 
 	return dec.err()
 }
