@@ -46,7 +46,7 @@ libraries and the spec disagree, the spec wins: open an issue.
 - **Zero Panics** - All errors returned, never panicked
 - **Transport agnostic** - no WebSocket, no connection state, no workflow
 
-**Status:** Stable - v1.1.0. It covers OCPP-J 1.6 with errata v1.0 and the
+**Status:** Stable - v1.2.0. It covers OCPP-J 1.6 with errata v1.0 and the
 Payload of all 39 Actions (28 of Edition 2 and 11 of the Security
 Whitepaper), built on `ocpp16messages` v1.3.0 and `ocpp16types` v1.2.0.
 [CHANGELOG.md](CHANGELOG.md) lists each change.

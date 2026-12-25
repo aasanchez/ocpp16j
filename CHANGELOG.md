@@ -8,6 +8,11 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-26
+
+This release adds the messages of the Security Whitepaper to the codec, and tells
+the application which message a fault belongs to.
+
 ### Features
 
 - Add the 11 Actions of the Security Whitepaper ("Improved security for OCPP
