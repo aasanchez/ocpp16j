@@ -31,6 +31,7 @@ the application which message a fault belongs to.
 
 ### Build System
 
+- A release tag needs no signature for now.
 - Add bats tests of the release scripts (`scripts/*.bats`, from the shared
   template), the `make test-scripts` target and the CI job "Script tests",
   which the required checks now include.
